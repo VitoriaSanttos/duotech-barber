@@ -154,6 +154,8 @@ begin
   select pg_get_functiondef('public.barbearia_fechar_comanda(uuid,text,numeric,numeric,jsonb,text,text,numeric)'::regprocedure) into v_def;
   v_orig := v_def;
   for i in 1 .. array_length(v_novo, 1) loop
+    v_antigo[i] := replace(v_antigo[i], chr(13), '');                   -- copiar e colar no Windows pode trazer \r
+    v_novo[i]   := replace(v_novo[i], chr(13), '');
     if position(v_novo[i] in v_def) > 0 then continue; end if;          -- este trecho já foi trocado
     if position(v_antigo[i] in v_def) = 0 then
       raise exception 'v109: trecho da % não encontrado, nada foi alterado', v_nome[i];
