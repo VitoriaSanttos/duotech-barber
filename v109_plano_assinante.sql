@@ -1,5 +1,6 @@
 -- v109 · regras do plano por assinante + quem mais pode usar o plano
 -- PROPOSTA: NÃO APLICADA. Aplicar só com o sim da Vitoria.
+-- Pode rodar mais de uma vez.
 -- Não muda nenhum dado de cliente: só cria colunas vazias, uma tabela nova vazia e funções.
 --
 -- 1) Em cada assinatura (planos_cliente_usos), três campos opcionais. Vazio = vale a regra do plano.
@@ -114,24 +115,24 @@ begin
 end $$;
 
 -- Fechar comanda: troca só o trecho do plano, o resto da função fica igual.
+-- Pode rodar mais de uma vez: cada trecho que já foi trocado é pulado.
 -- Se o texto da função tiver mudado, o bloco para com erro e nada é alterado.
 do $do$
-declare v_def text; v_novo text;
-begin
-  select pg_get_functiondef('public.barbearia_fechar_comanda(uuid,text,numeric,numeric,jsonb,text,text,numeric)'::regprocedure) into v_def;
-  v_novo := replace(v_def,
+declare
+  v_def text; v_orig text; i int;
+  v_antigo text[] := array[
     $a$     where u.empresa_id = v_a.empresa_id and u.cliente_id = v_a.cliente_id and u.status = 'ativo'
      order by u.criado_em desc limit 1 for update;$a$,
+    $a$    select cortes_mes into v_limite from planos_cliente where id = v_uso.plano_id;$a$,
+    $a$v_extras numeric := 0;$a$,
+    $a$    update agendamentos set plano_cliente_id = v_uso.id where id = v_a.id;$a$];
+  v_novo text[] := array[
     $b$     where u.empresa_id = v_a.empresa_id and u.status = 'ativo'
        and (u.id = v_a.plano_cliente_id                                     -- v109: plano escolhido no agendamento ou na comanda
             or u.cliente_id = v_a.cliente_id
             or exists (select 1 from planos_cliente_usuarios x
              where x.assinatura_id = u.id and x.cliente_id = v_a.cliente_id and x.ativo))   -- v109: outra pessoa usa o plano do titular
-     order by coalesce(u.id = v_a.plano_cliente_id, false) desc, (u.cliente_id = v_a.cliente_id) desc, u.criado_em desc limit 1 for update;$b$);
-  if v_novo = v_def then raise exception 'v109: trecho da busca do plano não encontrado, nada foi alterado'; end if;
-  v_def := v_novo;
-  v_novo := replace(v_def,
-    $a$    select cortes_mes into v_limite from planos_cliente where id = v_uso.plano_id;$a$,
+     order by coalesce(u.id = v_a.plano_cliente_id, false) desc, (u.cliente_id = v_a.cliente_id) desc, u.criado_em desc limit 1 for update;$b$,
     $b$    select coalesce(v_uso.atendimentos_mes, cortes_mes) into v_limite from planos_cliente where id = v_uso.plano_id;   -- v109: limite deste assinante
     if v_uso.intervalo_dias is not null then   -- v109: 1 atendimento a cada N dias (no mesmo dia pode usar de novo)
       select max((g.inicio at time zone 'America/Sao_Paulo')::date) into v_ult from agendamentos g
@@ -142,18 +143,26 @@ begin
           || to_char(v_ult, 'DD/MM') || ', o próximo pode ser a partir de ' || to_char(v_ult + v_uso.intervalo_dias, 'DD/MM')
           || '. Feche com outra forma de pagamento ou mude a regra no Clube Gold.');
       end if;
-    end if;$b$);
-  if v_novo = v_def then raise exception 'v109: trecho do limite do plano não encontrado, nada foi alterado'; end if;
-  v_def := v_novo;
-  v_novo := replace(v_def, $a$v_extras numeric := 0;$a$, $b$v_ult date; v_extras numeric := 0;$b$);
-  if v_novo = v_def then raise exception 'v109: declaração não encontrada, nada foi alterado'; end if;
-  v_def := v_novo;
-  v_novo := replace(v_def,
-    $a$    update agendamentos set plano_cliente_id = v_uso.id where id = v_a.id;$a$,
+    end if;$b$,
+    $b$v_ult date; v_extras numeric := 0;$b$,
     $b$    update agendamentos set plano_cliente_id = v_uso.id where id = v_a.id;
     if v_uso.cliente_id <> v_a.cliente_id then   -- v109: fica no histórico do titular quem usou o plano dele
       perform _clube_log(v_uso.id, 'Usado por outra pessoa', coalesce(v_cli, 'Cliente') || ' · ' || coalesce(v_a.servico_nome, '') || ' · ' || to_char(v_hoje, 'DD/MM'));
-    end if;$b$);
-  if v_novo = v_def then raise exception 'v109: trecho do uso do plano não encontrado, nada foi alterado'; end if;
-  execute v_novo;
+    end if;$b$];
+  v_nome text[] := array['busca do plano', 'limite do plano', 'declaração', 'uso do plano'];
+begin
+  select pg_get_functiondef('public.barbearia_fechar_comanda(uuid,text,numeric,numeric,jsonb,text,text,numeric)'::regprocedure) into v_def;
+  v_orig := v_def;
+  for i in 1 .. array_length(v_novo, 1) loop
+    if position(v_novo[i] in v_def) > 0 then continue; end if;          -- este trecho já foi trocado
+    if position(v_antigo[i] in v_def) = 0 then
+      raise exception 'v109: trecho da % não encontrado, nada foi alterado', v_nome[i];
+    end if;
+    v_def := replace(v_def, v_antigo[i], v_novo[i]);
+  end loop;
+  if v_def = v_orig then
+    raise notice 'v109: fechar comanda já estava atualizada, nada mudou';
+  else
+    execute v_def;
+  end if;
 end $do$;

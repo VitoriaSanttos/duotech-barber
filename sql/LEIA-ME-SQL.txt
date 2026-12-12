@@ -1,7 +1,7 @@
 SQL DO DUOTECH BARBER — O QUE ESTÁ AQUI
 
 Versão atual do painel: 112 (Meu Clube). Os SQL dela estão na raiz do projeto:
-  v109_plano_assinante.sql    (rodar UMA vez; na segunda ele para com erro de propósito)
+  v109_plano_assinante.sql    (pode rodar mais de uma vez)
   v112_meu_clube.sql          (pode rodar mais de uma vez)
   v112_meu_clube_thiago.sql   (pode rodar mais de uma vez)
   pote-v65.sql, agenda-v69.sql, barbeiro-v37.sql, cobranca-v36.sql, pix-avisos-v74.sql (versões anteriores)

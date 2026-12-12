@@ -45,8 +45,10 @@ Ordem do LEIA-ME: v109 → v112 → Thiago.
 - Visitante sem login não lê nenhuma tabela do clube.
 
 ### Pontos de atenção
-1. **A v109 só pode ser rodada uma vez.** Na segunda, ela para com
-   "trecho da busca do plano não encontrado". Não estraga nada (nada é alterado), mas assusta.
+1. ~~A v109 só podia ser rodada uma vez.~~ **Corrigido em 12/12:** agora ela pula os trechos que já foram trocados.
+   - Testes: rodou 3 vezes seguidas sem erro; rodou também por cima da versão antiga já aplicada.
+   - A função de fechar comanda sai idêntica (mesmo md5) à da versão original.
+   - Se o texto da função tiver mudado, ela continua parando sem alterar nada.
 2. Os pontos antigos do cliente avulso entram no saldo avulso do Meu Clube.
 3. A tela antiga "Clube de pontos" (`v15-visao.js`) chama duas funções que não existem no banco
    (`pontos_regra_salvar`, `pontos_resgatar_balcao`). Ela é substituída pela tela Meu Clube,
