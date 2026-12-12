@@ -21,7 +21,7 @@ function carregarSDK(){
   return new Promise((ok, falha) => {
     if (window.supabase) return ok();
     const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
     s.onload = ok; s.onerror = () => falha(new Error('Não consegui carregar o Supabase. Verifique a internet.'));
     document.head.appendChild(s);
   });

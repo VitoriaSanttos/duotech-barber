@@ -8,7 +8,7 @@
 'use strict';
 const { janela, fechar, rpc, REAL, esc } = V15;
 // telas protegidas: para mudar, é só editar esta lista
-const TRAVADAS = ['financeiro', 'contas', 'comissoes', 'pote', 'relatorios', 'lucro', 'meta', 'precojusto', 'reajuste', 'inicio', 'dono', 'recebiveis'];
+const TRAVADAS = ['financeiro', 'contas', 'comissoes', 'pote', 'relatorios', 'lucro', 'meta', 'precojusto', 'reajuste', 'inicio', 'dono', 'recebiveis', 'backup'];
 const MIN15 = 15 * 60e3;
 let ate = 0;
 const aberto = () => Date.now() < ate;

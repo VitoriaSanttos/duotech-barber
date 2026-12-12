@@ -13,7 +13,7 @@ const SEM = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 async function carregar(){
   if (CONFIG.MODO_DEMO) return null;
   await new Promise((ok, falha) => {
-    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
     s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON, { auth: { persistSession: false } });

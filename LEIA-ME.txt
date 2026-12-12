@@ -1,3 +1,14 @@
+VERSÃO 113 — Segurança e Backup do sistema (12/12/2026; inclui tudo da 112)
+==============================================================================
+- Configurações > Backup do sistema: baixa um arquivo com todos os dados da barbearia
+  (pede a senha do financeiro; só o dono). Também baixa Clientes e Financeiro em planilha
+  e confere um arquivo de backup antigo. Senhas, tokens e chaves nunca entram no arquivo.
+- Login de barbeiro não consegue mais mudar os dados da barbearia (chave Pix, endereço...).
+- Mais 4 correções no banco e 2 no painel. Tudo em SEGURANCA-v113.md.
+- Arquivos: js/v113-backup.js (novo), v113_seguranca_backup.sql (novo), index.html,
+  js/v33-trava.js, js/modais.js, js/app.js e supabase-js com versão fixa (2.119.2).
+- Banco: rodar os 4 SQL da lista "BANCO" logo abaixo (o 4º é o v113_seguranca_backup.sql).
+
 VERSÃO 112 — Meu Clube (substitui o clube de pontos simples da 111; inclui tudo da 110, 109 e 108)
 =================================================================================================
 O QUE MUDA PARA O CLIENTE (app de agendamento, aba "Clube")
@@ -48,13 +59,16 @@ BANCO (PRECISA APLICAR ANTES — conferir no topo do Supabase que o projeto é o
    Platinum nos planos do Rodolfo, Lucas Rincon e Henrique (torquatro), permuta fora do clube,
    prêmios dos dois catálogos) e desliga os prêmios antigos (Risquinho, Sobrancelha, Corte e
    Barba a vapor grátis). Também deixa o clube desligado.
+4) v113_seguranca_backup.sql (NOVO): correções de segurança + funções do Backup do sistema.
+   Pode rodar mais de uma vez e pode rodar antes ou depois dos outros. Não apaga dado nenhum.
+   Detalhes em SEGURANCA-v113.md.
 - NÃO rodar o v111_clube_pontos.sql: o Meu Clube substitui ele. Se for rodado depois, os
   pontos voltam a ser calculados pelo jeito antigo junto com o novo.
 - Sem o banco aplicado, a tela Meu Clube avisa "Falta rodar o SQL da versão 112" e o app
   continua com o clube antigo.
 
 COMO PUBLICAR
-- Primeiro o banco (passos 1, 2 e 3), depois suba este zip inteiro no Cloudflare e aperte
+- Primeiro o banco (passos 1, 2, 3 e 4), depois suba este zip inteiro no Cloudflare e aperte
   Ctrl+Shift+R uma vez. No dia do lançamento: painel > Meu Clube > Regras > Ligar o Meu Clube.
 - Antes de ligar: preencher o custo de cada prêmio (aba Prêmios) para o relatório de custo.
 

@@ -113,7 +113,7 @@ const gravarPix = v => { try { localStorage.setItem('duotech-pix', v); } catch (
 
 function toast(t){ const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3500); }
 function carregarSDK(){ return new Promise((ok, falha) => { if (window.supabase) return ok(); const s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = ok; s.onerror = () => falha(new Error('Sem internet.')); document.head.appendChild(s); }); }
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js'; s.onload = ok; s.onerror = () => falha(new Error('Sem internet.')); document.head.appendChild(s); }); }
 async function cliente(){ if (sb) return sb; await carregarSDK();
   sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'duotech-super' } }); return sb; }
 async function rpc(fn, args){ const c = await cliente(); const { data, error } = await c.rpc(fn, args || {}); if (error) throw error; if (data && data.erro) throw new Error(data.erro); return data; }

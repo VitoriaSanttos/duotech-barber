@@ -91,7 +91,7 @@ function _htmlModalNovoAgendamento(){
       <div class="campo">
         <label>Serviço(s)</label>
         <select id="agd-servico">
-          ${SERVICOS.map(s=>`<option value="${s.id}" data-preco="${s.preco}">${s.nome} — ${s.preco_a_partir?'a partir de ':''}${DB.moeda(s.preco)}</option>`).join('')}
+          ${SERVICOS.map(s=>`<option value="${DB.esc(s.id)}" data-preco="${Number(s.preco)||0}">${DB.esc(s.nome)} — ${s.preco_a_partir?'a partir de ':''}${DB.moeda(s.preco)}</option>`).join('')}
         </select>
       </div>
 
@@ -195,7 +195,7 @@ function _htmlModalPDV(){
         <!-- Adicionar serviço extra -->
         <select id="pdv-add-serv" style="width:100%;margin-top:8px;border:1.5px solid var(--line2);border-radius:var(--rs);padding:7px 10px;font-size:.8rem">
           <option value="">+ Adicionar serviço extra…</option>
-          ${SERVICOS.map(s=>`<option value="${s.id}" data-preco="${s.preco}">${s.nome} — ${DB.moeda(s.preco)}</option>`).join('')}
+          ${SERVICOS.map(s=>`<option value="${DB.esc(s.id)}" data-preco="${Number(s.preco)||0}">${DB.esc(s.nome)} — ${DB.moeda(s.preco)}</option>`).join('')}
         </select>
         <div class="pdv-row total">
           <span style="font-weight:700">Total</span>
@@ -354,7 +354,7 @@ function _htmlModalFila(){
       <div class="campo">
         <label>Serviço</label>
         <select id="fila-servico">
-          ${SERVICOS.map(s=>`<option value="${s.id}">${s.nome}</option>`).join('')}
+          ${SERVICOS.map(s=>`<option value="${DB.esc(s.id)}">${DB.esc(s.nome)}</option>`).join('')}
         </select>
       </div>
       <div class="campo">

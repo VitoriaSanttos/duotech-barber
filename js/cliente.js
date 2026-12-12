@@ -30,7 +30,7 @@ function criarApiReal(){
     if (sb) return sb;
     await new Promise((ok, falha) => {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
       s.onload = ok; s.onerror = () => falha(new Error('Sem internet?'));
       document.head.appendChild(s);
     });

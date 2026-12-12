@@ -19,7 +19,7 @@ const salvarConta = c => { try { c ? localStorage.setItem(CHAVE, JSON.stringify(
 
 async function rpc(nome, args){
   if (!sb) {
-    await new Promise((ok, falha) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = ok; s.onerror = falha; document.head.appendChild(s); });
+    await new Promise((ok, falha) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js'; s.onload = ok; s.onerror = falha; document.head.appendChild(s); });
     sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON, { auth: { persistSession: false } });
   }
   const { data, error } = await sb.rpc(nome, Object.assign({ p_slug: SLUG }, args || {}));

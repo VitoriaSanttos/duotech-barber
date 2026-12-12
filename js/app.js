@@ -99,8 +99,8 @@ TELAS.inicio = ()=>`
     ].map(a=>`
       <div class="agd-card confirmado mb-8" onclick="abrirModalVerAgendamento()">
         <div class="agd-info">
-          <div class="nome">${a.nome}</div>
-          <div class="servico">${a.serv} · ${a.barb}</div>
+          <div class="nome">${DB.esc(a.nome)}</div>
+          <div class="servico">${DB.esc(a.serv)} · ${DB.esc(a.barb)}</div>
         </div>
         <div class="agd-side">
           <div>${a.hora}</div>
@@ -117,7 +117,7 @@ TELAS.inicio = ()=>`
     ].map(f=>`
       <div class="fila-item" style="margin-bottom:8px">
         <div class="fila-num ${f.n===1?'primeiro':''}">${f.n}</div>
-        <div class="fila-info"><div class="nome">${f.nome}</div><div class="servico">${f.serv}</div></div>
+        <div class="fila-info"><div class="nome">${DB.esc(f.nome)}</div><div class="servico">${DB.esc(f.serv)}</div></div>
         <div class="fila-tempo">${f.tempo}</div>
       </div>`).join('')}
     <button class="btn-modal secundario mt-8" onclick="navegar('fila')">Ver fila completa</button>
