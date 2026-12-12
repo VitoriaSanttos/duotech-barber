@@ -39,7 +39,7 @@ COMO OS PONTOS ENTRAM (no banco, sozinhos)
 - Todo dia às 6h07 uma rotina vence os pontos antigos, manda os avisos e registra os presentes anuais.
 
 BANCO (PRECISA APLICAR ANTES — conferir no topo do Supabase que o projeto é o duotech-barber)
-1) v109_plano_assinante.sql, se ainda não foi aplicado (é da versão 109).
+1) v109_plano_assinante.sql (é da versão 109). Pode rodar de novo mesmo se já tiver sido aplicado.
 2) v112_meu_clube.sql: tabelas do Meu Clube, novos campos nos planos, no histórico de pontos,
    nos prêmios e nas trocas, cálculo automático pelo caixa e pela loja, funções do painel e do app,
    rotina diária. Pode rodar mais de uma vez. NÃO muda ponto nem dado de cliente; o Meu Clube
