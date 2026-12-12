@@ -1,0 +1,6 @@
+/* v110 · agenda do dia de 10 em 10 minutos (22px = 10 min) */
+.ag-col{background-image:
+  repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 132px),
+  repeating-linear-gradient(to bottom,var(--bg2) 0 1px,transparent 1px 22px)}
+.ag-horas div.ag-h-10{font-size:.62rem;opacity:.8}
+.ag-horas div.ag-h-cheia{font-weight:800;color:var(--ink,inherit)}

@@ -5,10 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Painel da barbearia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="css/barber.css?v=14">
-<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="css/barber.css?v=43">
+<link rel="stylesheet" href="css/v14.css?v=41">
+<link rel="stylesheet" href="css/v15.css?v=24">
+<link rel="stylesheet" href="css/v69.css?v=1">
+<link rel="stylesheet" href="css/v91.css?v=7">
+<link rel="stylesheet" href="css/v110.css?v=1">
+<link rel="stylesheet" href="css/v112.css?v=112">
+<script>try{document.documentElement.dataset.tema=localStorage.getItem('tp_tema_painel')||'escuro'}catch(e){document.documentElement.dataset.tema='escuro'}</script>
+<meta name="theme-color" content="#0B0B0A">
 <link rel="icon" href="img/simbolo-preta.png">
 </head>
 <body>
@@ -28,51 +35,89 @@
       <path d="M48 44 Q62 44 62 52 Q62 60 48 60 L48 56 Q57 56 57 52 Q57 48 48 48 Z" fill="#111"/>
     </svg>
     <div class="logo-texto">
-      <div class="logo-nome">Thiago Prado</div>
+      <div class="logo-nome"></div>
       <div class="logo-sub">Barbearia</div>
     </div>
   </div>
   <nav>
+    <div class="sidebar-label">Dia a dia</div>
     <ul>
-      <li><a href="#" data-nav="inicio"><i class="bi bi-grid-1x2"></i> Início</a></li>
       <li><a href="#" data-nav="agenda"><i class="bi bi-calendar3"></i> Agenda</a></li>
-      <li><a href="#" data-nav="fila"><i class="bi bi-people"></i> Fila de Espera</a></li>
+      <li><a href="#" data-nav="visao"><i class="bi bi-binoculars"></i> Visão do dia</a></li>
+      <li><a href="#" data-nav="inicio"><i class="bi bi-house-heart"></i> Início</a></li>
+      <li><a href="#" data-nav="confirmacoes"><i class="bi bi-check2-circle"></i> Confirmações</a></li>
+      <li><a href="#" data-nav="cobranca"><i class="bi bi-cash-coin"></i> Cobrança</a></li>
+      <li><a href="#" data-nav="ocupacao"><i class="bi bi-speedometer2"></i> Ocupação da cadeira</a></li>
+      <li><a href="#" data-nav="espera"><i class="bi bi-hourglass-split"></i> Lista de espera</a></li>
+      <li><a href="#" data-nav="sinais"><i class="bi bi-qr-code"></i> Sinais e faltas</a></li>
+      <li><a href="#" data-nav="emergencia"><i class="bi bi-lightning-charge"></i> Corte emergência</a></li>
+      <li><a href="#" data-nav="eventos"><i class="bi bi-box2-heart"></i> Eventos e noivos</a></li>
+      <li><a href="#" data-nav="vitrine"><i class="bi bi-bag"></i> Loja (pedidos)</a></li>
       <li><a href="#" data-nav="caixa"><i class="bi bi-cash-coin"></i> Caixa</a></li>
+    </ul>
+    <div class="sidebar-sep"></div>
+    <div class="sidebar-label">Clube Gold</div>
+    <ul>
+      <li><a href="#" data-nav="planos"><i class="bi bi-gem"></i> Visão geral</a></li>
+      <li><a href="#" data-nav="planosmais"><i class="bi bi-ticket-perforated"></i> Planos e pacotes</a></li>
+      <li><a href="#" data-nav="beneficios"><i class="bi bi-patch-check"></i> Benefícios do assinante</a></li>
+      <li><a href="#" data-nav="niveis"><i class="bi bi-award"></i> Níveis e indicação</a></li>
+      <li><a href="#" data-nav="fidelidade"><i class="bi bi-gem"></i> Meu Clube</a></li>
+      <li><a href="#" data-nav="vales"><i class="bi bi-gift"></i> Vale-presente</a></li>
     </ul>
     <div class="sidebar-sep"></div>
     <div class="sidebar-label">Gestão</div>
     <ul>
+      <li><a href="#" data-nav="assistente"><i class="bi bi-stars"></i> Assistente (IA)</a></li>
+      <li><a href="#" data-nav="crm"><i class="bi bi-people"></i> CRM</a></li>
+      <li><a href="#" data-nav="recados"><i class="bi bi-chat-dots"></i> Recados</a></li>
+      <li><a href="#" data-nav="acessos"><i class="bi bi-person-check"></i> Acessos dos clientes</a></li>
       <li><a href="#" data-nav="clientes"><i class="bi bi-person-lines-fill"></i> Clientes</a></li>
+      <li><a href="#" data-nav="avaliacoes"><i class="bi bi-star-half"></i> Avaliações</a></li>
       <li><a href="#" data-nav="campanhas"><i class="bi bi-whatsapp"></i> Campanhas</a></li>
-      <li><a href="#" data-nav="cadastros"><i class="bi bi-ui-checks-grid"></i> Cadastros</a></li>
+      <li><a href="#" data-nav="dono"><i class="bi bi-speedometer"></i> Painel do dono</a></li>
+      <li><a href="#" data-nav="recebiveis"><i class="bi bi-calendar3"></i> Recebíveis</a></li>
       <li><a href="#" data-nav="financeiro"><i class="bi bi-cash-stack"></i> Financeiro</a></li>
-      <li><a href="#" data-nav="comissoes"><i class="bi bi-percent"></i> Comissões</a></li>
+      <li><a href="#" data-nav="contas"><i class="bi bi-receipt"></i> Contas a pagar e receber</a></li>
+      <li><a href="#" data-nav="comissoes"><i class="bi bi-people-fill"></i> Equipe e comissões</a></li>
+      <li><a href="#" data-nav="pote"><i class="bi bi-pie-chart"></i> Pote dos assinantes</a></li>
+      <li><a href="#" data-nav="repasse"><i class="bi bi-stars"></i> Pagamento dos barbeiros (IA)</a></li>
+      <li><a href="#" data-nav="temporeal"><i class="bi bi-stopwatch"></i> Tempo real</a></li>
+      <li><a href="#" data-nav="academia"><i class="bi bi-mortarboard"></i> Academia</a></li>
       <li><a href="#" data-nav="estoque"><i class="bi bi-box-seam"></i> Estoque</a></li>
+      <li><a href="#" data-nav="relatorios"><i class="bi bi-bar-chart-line"></i> Relatórios</a></li>
     </ul>
     <div class="sidebar-sep"></div>
-    <div class="sidebar-label" id="lblInteligencia">Inteligência</div>
+    <div class="sidebar-label">Mordomia</div>
     <ul>
-      <li><a href="#" data-nav="meta"><i class="bi bi-bullseye"></i> Meta do mês</a></li>
-      <li><a href="#" data-nav="profit"><i class="bi bi-calculator"></i> Lucro real</a></li>
-    </ul>
-    <div class="sidebar-sep"></div>
-    <div class="sidebar-label">Programa</div>
-    <ul>
-      <li><a href="#" data-nav="fidelidade"><i class="bi bi-star"></i> Clube de pontos</a></li>
-      <li><a href="#" data-nav="planos"><i class="bi bi-gem"></i> Planos Gold</a></li>
-      <li><a href="#" data-nav="link"><i class="bi bi-phone"></i> App do cliente</a></li>
+      <li><a href="#" data-nav="meta"><i class="bi bi-bullseye"></i> Meta com propósito</a></li>
+      <li><a href="#" data-nav="lucro"><i class="bi bi-piggy-bank"></i> Lucro real</a></li>
+      <li><a href="#" data-nav="precojusto"><i class="bi bi-tags"></i> Preço justo</a></li>
+      <li><a href="#" data-nav="reajuste"><i class="bi bi-arrow-up-right-circle"></i> Reajuste</a></li>
+      <li><a href="#" data-nav="frequencia"><i class="bi bi-arrow-repeat"></i> Frequência</a></li>
     </ul>
     <div class="sidebar-sep"></div>
     <div class="sidebar-label">Propósito</div>
     <ul>
-      <li><a href="#" data-nav="proposito"><i class="bi bi-book"></i> Palavra do dia</a></li>
-      <li><a href="#" data-nav="academia"><i class="bi bi-mortarboard"></i> Academia</a></li>
+      <li><a href="#" data-nav="palavra"><i class="bi bi-book"></i> Palavra do dia</a></li>
     </ul>
     <div class="sidebar-sep"></div>
-    <div class="sidebar-label">Configurar</div>
+    <div class="sidebar-label">Configurações</div>
     <ul>
-      <li><a href="#" data-nav="personalizar"><i class="bi bi-palette"></i> Personalidade</a></li>
-      <li><a href="#" data-nav="config"><i class="bi bi-gear"></i> Configurações</a></li>
+      <li><a href="#" data-nav="personalizar"><i class="bi bi-shop"></i> Dados da barbearia</a></li>
+      <li><a href="#" data-cad="horario" onclick="event.preventDefault();CAD.aba('horario')"><i class="bi bi-clock"></i> Endereço e horário</a></li>
+      <li><a href="#" data-nav="cadastros"><i class="bi bi-ui-checks-grid"></i> Cadastros</a></li>
+      <li><a href="#" data-nav="config"><i class="bi bi-person-gear"></i> Equipe e acessos</a></li>
+      <li><a href="#" data-nav="logins"><i class="bi bi-key"></i> Logins dos barbeiros</a></li>
+      <li><a href="#" data-nav="regras"><i class="bi bi-sliders"></i> Regras da agenda</a></li>
+      <li><a href="#" data-nav="link"><i class="bi bi-phone"></i> App do cliente</a></li>
+      <li><a href="#" data-nav="avisos"><i class="bi bi-bell"></i> Avisos no celular</a></li>
+      <li><a href="#" data-nav="checkin"><i class="bi bi-qr-code-scan"></i> QR de check-in</a></li>
+      <li><a href="#" data-nav="pagamentos"><i class="bi bi-wallet2"></i> Pagamentos (Pix e cartão)</a></li>
+      <li><a href="#" data-nav="migracao"><i class="bi bi-box-arrow-in-down"></i> Migrar clientes</a></li>
+      <li><a href="#" data-nav="asaasmig"><i class="bi bi-arrow-left-right"></i> Passar para o Asaas</a></li>
+      <li><a href="#" data-nav="lgpd"><i class="bi bi-shield-lock"></i> Privacidade e termos</a></li>
+      <!-- "Meu plano e fatura" desligado por enquanto (volta quando a tela estiver pronta) -->
     </ul>
   </nav>
   <div class="sidebar-bottom">
@@ -87,8 +132,10 @@
 <!-- MAIN -->
 <main class="main">
   <header class="topo">
+    <button class="btn-topo" id="btnMenuLateral" onclick="alternarMenuLateral()" title="Esconder ou mostrar o menu lateral" aria-label="Esconder ou mostrar o menu lateral" style="margin-right:8px"><i class="bi bi-layout-sidebar-inset"></i></button>
     <div class="topo-titulo" id="titulo-topo">Início</div>
     <div class="topo-acoes">
+      <button class="btn-topo" onclick="trocarTemaPainel()" title="Claro ou escuro" aria-label="Trocar entre tema claro e escuro"><i class="bi bi-circle-half"></i></button>
       <button class="btn-topo" onclick="abrirModalNovoAgendamento()"><i class="bi bi-plus-lg"></i> Novo Agendamento</button>
       <button class="btn-topo primario" onclick="abrirModalPDV('Cliente')"><i class="bi bi-lightning"></i> Fechar Atendimento</button>
     </div>
@@ -100,10 +147,10 @@
 <!-- BOTTOM NAV MOBILE -->
 <nav class="bottom-nav">
   <ul>
-    <li><a href="#" data-nav="inicio"><i class="bi bi-grid-1x2"></i>Início</a></li>
     <li><a href="#" data-nav="agenda"><i class="bi bi-calendar3"></i>Agenda</a></li>
-    <li><a href="#" data-nav="fila"><i class="bi bi-people"></i>Fila</a></li>
-    <li><a href="#" data-nav="financeiro"><i class="bi bi-cash-stack"></i>Financeiro</a></li>
+    <li><a href="#" data-nav="inicio"><i class="bi bi-grid-1x2"></i>Início</a></li>
+    <li><a href="#" data-nav="espera"><i class="bi bi-hourglass-split"></i>Espera</a></li>
+    <li><a href="#" data-nav="caixa"><i class="bi bi-cash-coin"></i>Caixa</a></li>
     <li><a href="#" data-mais onclick="event.preventDefault();_abrirModal('menu-mais')"><i class="bi bi-grid-3x3-gap"></i>Mais</a></li>
   </ul>
 </nav>
@@ -115,21 +162,55 @@
   <div class="modal">
     <div class="modal-topo"><h3>Menu</h3><button class="btn-fechar" onclick="fecharModal('menu-mais')" aria-label="Fechar">×</button></div>
     <div class="menu-mais-grade">
-      <a href="#" data-nav="caixa"><i class="bi bi-cash-coin"></i>Caixa</a>
-      <a href="#" data-nav="proposito"><i class="bi bi-book"></i>Palavra do dia</a>
-      <a href="#" data-nav="meta"><i class="bi bi-bullseye"></i>Meta do mês</a>
-      <a href="#" data-nav="profit"><i class="bi bi-calculator"></i>Lucro real</a>
-      <a href="#" data-nav="academia"><i class="bi bi-mortarboard"></i>Academia</a>
+      <a href="#" data-nav="assistente"><i class="bi bi-stars"></i>Assistente</a>
+      <a href="#" data-nav="confirmacoes"><i class="bi bi-check2-circle"></i>Confirmações</a>
+      <a href="#" data-nav="crm"><i class="bi bi-people"></i>CRM</a>
+      <a href="#" data-nav="recados"><i class="bi bi-chat-dots"></i>Recados</a>
+      <a href="#" data-nav="acessos"><i class="bi bi-person-check"></i>Acessos</a>
+      <a href="#" data-nav="cobranca"><i class="bi bi-cash-coin"></i>Cobrança</a>
+      <a href="#" data-nav="ocupacao"><i class="bi bi-speedometer2"></i>Ocupação</a>
+      <a href="#" data-nav="visao"><i class="bi bi-binoculars"></i>Visão do dia</a>
+      <a href="#" data-nav="planos"><i class="bi bi-gem"></i>Clube Gold</a>
+      <a href="#" data-nav="dono"><i class="bi bi-speedometer"></i>Painel do dono</a>
+      <a href="#" data-nav="recebiveis"><i class="bi bi-calendar3"></i>Recebíveis</a>
+      <a href="#" data-nav="financeiro"><i class="bi bi-cash-stack"></i>Financeiro</a>
+      <a href="#" data-nav="contas"><i class="bi bi-receipt"></i>Contas</a>
+      <a href="#" data-nav="relatorios"><i class="bi bi-bar-chart-line"></i>Relatórios</a>
+      <a href="#" data-nav="meta"><i class="bi bi-bullseye"></i>Meta</a>
+      <a href="#" data-nav="lucro"><i class="bi bi-piggy-bank"></i>Lucro real</a>
+      <a href="#" data-nav="precojusto"><i class="bi bi-tags"></i>Preço justo</a>
+      <a href="#" data-nav="reajuste"><i class="bi bi-arrow-up-right-circle"></i>Reajuste</a>
+      <a href="#" data-nav="frequencia"><i class="bi bi-arrow-repeat"></i>Frequência</a>
       <a href="#" data-nav="clientes"><i class="bi bi-person-lines-fill"></i>Clientes</a>
       <a href="#" data-nav="campanhas"><i class="bi bi-whatsapp"></i>Campanhas</a>
       <a href="#" data-nav="cadastros"><i class="bi bi-ui-checks-grid"></i>Cadastros</a>
-      <a href="#" data-nav="comissoes"><i class="bi bi-percent"></i>Comissões</a>
+      <a href="#" data-nav="comissoes"><i class="bi bi-people-fill"></i>Equipe</a>
+      <a href="#" data-nav="pote"><i class="bi bi-pie-chart"></i>Pote</a>
+      <a href="#" data-nav="repasse"><i class="bi bi-stars"></i>Repasse IA</a>
+      <a href="#" data-nav="academia"><i class="bi bi-mortarboard"></i>Academia</a>
+      <a href="#" data-nav="emergencia"><i class="bi bi-lightning-charge"></i>Emergência</a>
+      <a href="#" data-nav="planosmais"><i class="bi bi-ticket-perforated"></i>Planos e pacotes</a>
+      <a href="#" data-nav="vitrine"><i class="bi bi-bag"></i>Loja</a>
+      <a href="#" data-nav="avisos"><i class="bi bi-bell"></i>Avisos</a>
+      <a href="#" data-nav="checkin"><i class="bi bi-qr-code-scan"></i>QR check-in</a>
+      <a href="#" data-nav="pagamentos"><i class="bi bi-wallet2"></i>Pagamentos</a>
+      <a href="#" data-nav="beneficios"><i class="bi bi-patch-check"></i>Benefícios</a>
+      <a href="#" data-nav="migracao"><i class="bi bi-box-arrow-in-down"></i>Migrar clientes</a>
+      <a href="#" data-nav="lgpd"><i class="bi bi-shield-lock"></i>Privacidade</a>
+      <a href="#" data-nav="espera"><i class="bi bi-hourglass-split"></i>Lista de espera</a>
+      <a href="#" data-nav="sinais"><i class="bi bi-qr-code"></i>Sinais e faltas</a>
+      <a href="#" data-nav="eventos"><i class="bi bi-box2-heart"></i>Eventos</a>
+      <a href="#" data-nav="vales"><i class="bi bi-gift"></i>Vale-presente</a>
+      <a href="#" data-nav="niveis"><i class="bi bi-award"></i>Níveis</a>
+      <a href="#" data-nav="avaliacoes"><i class="bi bi-star-half"></i>Avaliações</a>
+      <a href="#" data-nav="temporeal"><i class="bi bi-stopwatch"></i>Tempo real</a>
+      <a href="#" data-nav="regras"><i class="bi bi-sliders"></i>Regras da agenda</a>
       <a href="#" data-nav="estoque"><i class="bi bi-box-seam"></i>Estoque</a>
-      <a href="#" data-nav="fidelidade"><i class="bi bi-star"></i>Clube de pontos</a>
-      <a href="#" data-nav="planos"><i class="bi bi-gem"></i>Planos Gold</a>
+      <a href="#" data-nav="fidelidade"><i class="bi bi-gem"></i>Meu Clube</a>
+      <a href="#" data-nav="palavra"><i class="bi bi-book"></i>Palavra do dia</a>
       <a href="#" data-nav="link"><i class="bi bi-phone"></i>App do cliente</a>
-      <a href="#" data-nav="personalizar"><i class="bi bi-palette"></i>Personalidade</a>
-      <a href="#" data-nav="config"><i class="bi bi-gear"></i>Configurações</a>
+      <a href="#" data-nav="personalizar"><i class="bi bi-shop"></i>Dados da barbearia</a>
+      <a href="#" data-nav="config"><i class="bi bi-person-gear"></i>Equipe e acessos</a>
     </div>
     <button class="btn-modal secundario" data-sair hidden onclick="sairPainel()"><i class="bi bi-box-arrow-right"></i> Sair da conta</button>
   </div>
@@ -145,27 +226,73 @@
     <div class="campo"><label for="login-senha">Senha</label><input id="login-senha" type="password" autocomplete="current-password" required></div>
     <div class="login-erro" id="login-erro" role="alert"></div>
     <button class="btn-modal primario" id="login-btn" type="submit">Entrar</button>
+    <p class="login-novo" id="loginNovo" hidden style="text-align:center;margin-top:14px;font-size:.9rem">Ainda não usa o sistema? <a href="cadastro.html" style="color:var(--accent,#c9a84c);font-weight:600">Teste grátis por 7 dias</a></p>
   </form>
 </div>
 
-<script src="js/config.js?v=13"></script>
-<script src="js/dados-demo.js?v=13"></script>
-<script src="js/app.js?v=14"></script>
-<script src="js/agenda.js?v=13"></script>
-<script src="js/modais.js?v=14"></script>
-<script src="js/equipe.js?v=13"></script>
-<script src="js/agenda-real.js?v=14"></script>
-<script src="js/estoque.js?v=13"></script>
-<script src="js/crm.js?v=13"></script>
-<script src="js/cadastros.js?v=13"></script>
-<script src="js/fe.js?v=14"></script>
-<script src="js/gestao-demo.js?v=14"></script>
-<script src="js/inicio.js?v=14"></script>
-<script src="js/caixa.js?v=14"></script>
-<script src="js/profit.js?v=14"></script>
-<script src="js/meta.js?v=14"></script>
-<script src="js/academia.js?v=14"></script>
-<script src="js/gestao-real.js?v=14"></script>
-<script src="js/comanda.js?v=14"></script>
+<script src="js/config.js?v=76"></script>
+<script src="js/dados-demo.js?v=40"></script>
+<script src="js/app.js?v=41"></script>
+<script src="js/menu-lateral.js?v=1"></script>
+<script src="js/agenda.js?v=110"></script>
+<script src="js/modais.js?v=106"></script>
+<script src="js/equipe.js?v=75"></script>
+<script src="js/agenda-real.js?v=111"></script>
+<script src="js/v63-arrastar.js?v=110"></script>
+<script src="js/v89-esticar.js?v=110"></script>
+<script src="js/v67-livres.js?v=1"></script>
+<script src="js/estoque.js?v=40"></script>
+<script src="js/crm.js?v=91"></script>
+<script src="js/cadastros.js?v=94"></script>
+<script src="js/palavra.js?v=40"></script>
+<script src="js/v14.js?v=40"></script>
+<script src="js/v15-base.js?v=85"></script>
+<script src="js/v15-clube.js?v=109"></script>
+<script src="js/v15-financeiro.js?v=89"></script>
+<script src="js/v89-importar.js?v=2"></script>
+<script src="js/v90-dono.js?v=1"></script>
+<script src="js/v91.js?v=2"></script>
+<script src="js/v15-visao.js?v=111"></script>
+<script src="js/v112-meu-clube.js?v=112"></script>
+<script src="js/v15-proposito.js?v=40"></script>
+<script src="js/v15-equipe.js?v=40"></script>
+<script src="js/v15-academia.js?v=23"></script>
+<script src="js/v15-emergencia.js?v=40"></script>
+<script src="js/mensagens-deus.js?v=40"></script>
+<script src="js/v16-pacote.js?v=79"></script>
+<script src="js/v17-ia.js?v=75"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script src="js/pix.js?v=40"></script>
+<script src="js/v18-loja.js?v=40"></script>
+<script src="js/v19-escola.js?v=75"></script>
+<script src="js/v20-painel.js?v=40"></script>
+<script src="js/v22-painel.js?v=40"></script>
+<script src="js/v33-trava.js?v=91"></script>
+<script src="js/v35-migracao-asaas.js?v=41"></script>
+<script src="js/v36-cobranca.js?v=100"></script>
+<script src="js/v36-crm.js?v=101"></script>
+<script src="js/v36-ocupacao.js?v=40"></script>
+<script src="js/v36-repasse-ia.js?v=75"></script>
+<script src="js/v65-pote.js?v=1"></script>
+<script src="js/v36-recados.js?v=91"></script>
+<script src="js/v36-alerta-asaas.js?v=42"></script>
+<script src="js/v36-acessos.js?v=111"></script>
+<script src="js/v16-menu.js?v=40"></script>
+<script src="js/v15-avisos.js?v=79"></script>
+<script src="js/v37-barbeiro.js?v=75"></script>
+<script src="js/v67-busca-menu.js?v=1"></script>
+<script src="js/v74-pix-avisos.js?v=85"></script>
+<script src="js/v106-foco.js?v=106"></script>
+<script>
+/* submenu do Clube Gold: fechado por padrão, abre na setinha e lembra a escolha */
+function v15Submenu(abrir){
+  const b = document.getElementById('v15ExpClube'); if (!b) return;
+  const aberto = typeof abrir === 'boolean' ? abrir : b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', aberto);
+  document.querySelectorAll('[data-sub="clube"]').forEach(li => li.hidden = !aberto);
+  try { localStorage.setItem('tp_sub_clube', aberto ? '1' : '0'); } catch(e){}
+}
+v15Submenu((function(){ try { return localStorage.getItem('tp_sub_clube') === '1'; } catch(e){ return false; } })());
+</script>
 </body>
 </html>

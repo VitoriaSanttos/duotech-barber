@@ -1,27 +1,16 @@
-SQL DO DUOTECH BARBER — O QUE ESTÁ AQUI E O QUE FALTA
+SQL DO DUOTECH BARBER — O QUE ESTÁ AQUI
 
-No GitHub:
-  schema-barber.sql           base (v1/v2)
-  barber-v3-thiago-prado.sql  v3
-  dados-da-barbearia.sql      dados do Thiago (v3)
-  barber-v13.sql              v13
-  barber-v14-gestao.sql       v14 (último): Caixa, Comanda, Meta, Lucro real, Academia e fé no painel
+Versão atual do painel: 112 (Meu Clube). Os SQL dela estão na raiz do projeto:
+  v109_plano_assinante.sql    (rodar UMA vez; na segunda ele para com erro de propósito)
+  v112_meu_clube.sql          (pode rodar mais de uma vez)
+  v112_meu_clube_thiago.sql   (pode rodar mais de uma vez)
+  pote-v65.sql, agenda-v69.sql, barbeiro-v37.sql, cobranca-v36.sql, pix-avisos-v74.sql (versões anteriores)
+NÃO rodar o v111_clube_pontos.sql (o Meu Clube substitui ele).
 
-FALTAM no GitHub os SQL das versões 4 a 12 (equipe em `profissionais`,
-plataforma DuoTech, módulos, sites, fechar atendimento, saldos...).
-Eles já foram rodados no Supabase: o banco de verdade está certo.
-Se tiver os arquivos, suba aqui para o histórico ficar completo.
+Conferido no banco de verdade em 12/12/2026 (só leitura):
+  - v109 e v112 ainda NÃO foram aplicados (faltam planos_cliente_usuarios, clube_config, mc_*).
+  - Todo o resto que o painel chama já existe no banco.
 
-A estrutura atual do banco (lida direto do Supabase em 24/11/2026) está em
-ESTRUTURA-DO-BANCO.md.
-
-COMO RODAR A v14
-  1. Supabase > SQL Editor > New query.
-  2. Cole o arquivo barber-v14-gestao.sql inteiro e clique em Run.
-  3. Pode rodar de novo sem medo: ele só acrescenta (não apaga nada da v13).
-O que ele cria: tabelas caixas, empresas_config, metas, metas_historico,
-academia_progresso e academia_parceiros; colunas novas em financeiro
-(cliente_id, itens), servicos (insumo) e empresas (meta_ocupacao); funções
-do caixa, comanda, meta, lucro real, academia e o resumo do Início.
-Não tem pedido de oração: a fé fica só no painel (Palavra do dia,
-Momento da equipe, Meta com propósito, dízimo e versículo no lembrete).
+Nesta pasta ficam os SQL antigos (v1 a v13), só para histórico:
+  schema-barber.sql, barber-v3-thiago-prado.sql, dados-da-barbearia.sql, barber-v13.sql
+ESTRUTURA-DO-BANCO.md é de 24/11/2026 e está desatualizada (o banco cresceu muito depois).

@@ -9,13 +9,14 @@
 <link rel="icon" href="img/simbolo-preta.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=13">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="css/site.css?v=22">
 </head>
 <body>
 <header class="topo"><div class="cx">
   <a class="marca" href="site.html"><img src="img/simbolo-branca.png" alt=""><span><b>THIAGO PRADO</b><span>BARBEARIA</span></span></a>
   <nav class="menu" aria-label="Seções">
-    <a href="#servicos">Serviços</a><a href="#clube" data-so-planos>Clube</a><a href="#protese" data-so-protese>Prótese capilar</a><a href="#cursos">Cursos</a><a href="#contato">Contato</a>
+    <a href="#servicos">Serviços</a><a href="#clube" data-so-planos>Clube</a><a href="#protese" data-so-protese>Prótese capilar</a><a href="#loja" data-so-loja hidden>Loja</a><a href="academia.html">Cursos</a><a href="#contato">Contato</a>
     <a class="btn btn-ouro" href="agendar.html">Agendar horário</a>
   </nav>
 </div></header>
@@ -30,6 +31,11 @@
     <span class="miudo">Sem cadastro: é só nome e WhatsApp para marcar.</span>
   </div>
   <div class="foto"><img src="img/logo-branca.png" alt="Thiago Prado Barbearia"></div>
+</div></section>
+
+<section class="secao" id="loja" data-so-loja hidden><div class="cx">
+  <div class="cab"><div><span class="rotulo">Loja</span><h2>Os produtos que usamos na cadeira</h2><p class="sub" data-loja-sub>Compre aqui mesmo e retire na barbearia.</p></div></div>
+  <div data-s="loja"></div>
 </div></section>
 
 <section class="faixa secao" id="clube" data-so-planos><div class="cx">
@@ -60,8 +66,8 @@
 </div></section>
 
 <section class="secao" id="cursos" style="padding-top:0"><div class="cx">
-  <div class="bloco"><div><span class="rotulo">Para barbeiros</span><h2>Cursos e workshops com o Thiago</h2><p class="sub">Prótese capilar, visagismo e mentoria na própria barbearia. Turmas pequenas.</p></div>
-    <a class="btn btn-ouro-linha" data-wa="Oi! Quero saber dos cursos e workshops." href="#" target="_blank" rel="noopener">Quero ser avisado</a></div>
+  <div class="bloco"><div><span class="rotulo">Para barbeiros</span><h2>Academia Thiago Prado</h2><p class="sub">Cursos de corte, prótese capilar e gestão com o Thiago e barbeiros parceiros. Online e presencial, com certificado.</p></div>
+    <a class="btn btn-ouro-linha" href="academia.html">Ver os cursos</a></div>
 </div></section>
 
 <section class="escuro2 secao" id="contato"><div class="cx lado">
@@ -76,9 +82,15 @@
 </div></section>
 </main>
 
-<footer class="rodape"><div class="cx"><span>© <span data-ano></span> Thiago Prado Barbearia</span><span>Site e app por DuoTech</span></div></footer>
+<footer class="rodape"><div class="cx"><span>© <span data-ano></span> Thiago Prado Barbearia</span><span><a href="termos.html#termos">Termos de uso</a> · <a href="termos.html#privacidade">Privacidade e LGPD</a> · Site e app por DuoTech</span></div></footer>
 
-<script src="js/config.js?v=13"></script>
-<script src="js/site.js?v=13"></script>
+<div class="ls-barra" id="lsBarra" hidden></div>
+<div class="ls-fundo" id="lsFundo"><div class="ls-folha" id="lsFolha" role="dialog" aria-modal="true"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script src="js/config.js?v=76"></script>
+<script src="js/pix.js?v=22"></script>
+<script src="js/pedido-status.js?v=22"></script>
+<script src="js/site.js?v=22"></script>
+<script src="js/loja-site.js?v=22"></script>
 </body>
 </html>

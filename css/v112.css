@@ -1,0 +1,75 @@
+/* v112 · Meu Clube (painel e app do cliente) */
+.mc-aviso{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card));font-size:.86rem;line-height:1.45}
+.mc-aviso i{color:var(--accent)}
+.v14-kpi.alerta{border-color:var(--vermelho)}
+.v14-kpi.alerta b{color:var(--vermelho)}
+.vermelho{color:var(--vermelho)}
+
+/* cartão digital */
+.mc-cartao{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;min-height:150px;display:flex;flex-direction:column;gap:4px;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);isolation:isolate}
+.mc-cartao::after{content:'';position:absolute;inset:-40% -20% auto auto;width:70%;height:160%;transform:rotate(25deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);z-index:-1}
+.mc-cartao-topo{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.mc-cartao-topo i{font-size:1.25rem;letter-spacing:0}
+.mc-cartao-cat{font-size:1.25rem;font-weight:800;letter-spacing:.02em}
+.mc-cartao-nome{font-size:.9rem;font-weight:600;opacity:.9}
+.mc-cartao-pts{margin-top:auto;display:flex;flex-direction:column}
+.mc-cartao-pts b{font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.mc-cartao-pts small{font-size:.74rem;opacity:.85}
+.mc-diamond .mc-cartao-topo i{color:#9BD8FF}
+.mc-diamond{border:1px solid rgba(155,216,255,.5)}
+.mc-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.mc-cats .section-box{margin:0}
+.mc-cats .section-box .mc-cartao{margin-bottom:10px;min-height:120px}
+
+.mc-selo{display:inline-flex;align-items:center;gap:3px;font-size:.66rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  padding:2px 8px;border-radius:20px;border:1px solid;vertical-align:middle;margin-right:4px}
+.mc-saldos{display:flex;flex-direction:column;align-items:flex-end;min-width:64px;line-height:1.1}
+.mc-saldos b{font-variant-numeric:tabular-nums}
+.mc-saldos small{font-size:.66rem;color:var(--muted);margin-bottom:3px}
+.mc-busca{display:flex;gap:8px}
+.mc-busca input{flex:1;min-height:44px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line2);background:var(--card);color:inherit;font:inherit}
+.v15-filtros button em,.v15-abas button em{font-style:normal;opacity:.7;margin-left:2px}
+
+.mc-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 12px}
+.mc-checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 8px;font-size:.84rem}
+.mc-checks label,.mc-check{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer;font-size:.86rem}
+.mc-checks input,.mc-check input{width:20px;height:20px;accent-color:var(--accent)}
+.mc-plano{flex-wrap:wrap}
+.mc-plano select{min-height:40px;border-radius:var(--r);border:1px solid var(--line2);background:var(--card);color:inherit;font:inherit;font-size:.8rem;padding:0 8px;max-width:100%}
+
+.mc-prog{margin:6px 0}
+.mc-prog>div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.82rem;min-height:30px}
+.mc-prog>i{display:block;height:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.mc-prog>i b{display:block;height:100%;background:var(--accent);border-radius:4px}
+
+/* gráfico de custo */
+.mc-graf{display:flex;gap:6px;align-items:stretch;height:170px}
+.mc-graf-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.mc-graf-col span{font-size:.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+.mc-graf-col small{font-size:.7rem;color:var(--muted)}
+.mc-graf-b{position:relative;flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.mc-graf-b i{display:block;width:70%;max-width:38px;background:var(--accent);border-radius:5px 5px 0 0}
+.mc-graf-col.acima .mc-graf-b i{background:var(--vermelho)}
+.mc-graf-col.acima span{color:var(--vermelho)}
+.mc-graf-b u{position:absolute;left:-3px;right:-3px;border-top:2px dashed var(--muted);opacity:.8;height:0}
+
+/* app do cliente (agendar.html) */
+.mcc-cartao{margin:14px 16px 6px;min-height:190px;padding:20px}
+.mcc-cartao .mc-cartao-cat{font-family:var(--letreiro,inherit);text-transform:uppercase;letter-spacing:.08em;font-size:1.35rem}
+.mcc-cartao .mc-cartao-pts b{font-family:var(--letreiro,inherit);font-size:2.6rem}
+.mcc-msg{margin:10px 16px;padding:12px 14px;border-radius:var(--r,14px);background:var(--branco,#fff);box-shadow:var(--sombra,none);font-size:.86rem;line-height:1.5;color:var(--texto2,inherit)}
+.mcc-msg i{color:var(--ouro);margin-right:4px}
+.mcc-alerta{margin:10px 16px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--vermelho,#c0392b) 12%,transparent);font-size:.82rem;line-height:1.45}
+.mcc-saldos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 16px 4px}
+.mcc-saldos div{background:var(--branco,#fff);border-radius:var(--r,14px);box-shadow:var(--sombra,none);padding:12px;display:flex;flex-direction:column}
+.mcc-saldos b{font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.mcc-saldos span{font-size:.72rem;color:var(--fraco)}
+.mcc-presente{display:flex;gap:12px;align-items:center;margin:12px 16px;padding:14px;border-radius:var(--r,14px);background:var(--ouro-fundo,#f6efd9);border:1px solid var(--ouro)}
+.mcc-presente i{font-size:1.6rem;color:var(--ouro)}
+.mcc-presente b{display:block;font-size:.9rem}
+.mcc-presente span{font-size:.78rem;color:var(--texto2)}
+.mcc-fraco{color:var(--fraco)!important;font-weight:600!important;font-size:.74rem!important}
+.mcc-ic{border:1px solid rgba(255,255,255,.25)}
+.mcc-reg{font-size:.86rem;line-height:1.6;color:var(--texto2);max-height:60vh;overflow:auto;margin-top:8px}

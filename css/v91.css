@@ -1,0 +1,93 @@
+/* v91 · CRM em duas linhas, cartões do Clube Gold legíveis, ficha com plano, calendário de recebíveis */
+
+/* CRM: botões das abas em duas linhas, sem rolagem */
+.crm-abas2 .v15-abas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible;gap:6px;padding-bottom:0}
+.crm-abas2 .v15-abas button{white-space:normal;text-align:center;justify-content:center;line-height:1.2;min-height:42px;padding:6px 8px}
+@media(max-width:1100px){.crm-abas2 .v15-abas{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+
+/* Clube Gold no novo agendamento: cartões escuros e legíveis nos dois temas */
+.nv-alerta.ouro{background:rgba(201,168,76,.16);border:1px solid #c9a84c}
+.nv-alerta.ouro b{color:inherit}
+.nv-plano{background:#161614 !important;border:1px solid rgba(201,168,76,.55) !important;color:#f4f0e6;opacity:1}
+.nv-plano b{color:#fff}
+.nv-plano small{color:#d9d3c4;opacity:1}
+.nv-plano .nv-preco{color:#e3c46a}
+.nv-plano small.verde{color:#7fd69c}
+.nv-plano .badge.ouro{background:#c9a84c;color:#111}
+.nv-vender{margin-top:8px}
+
+/* ficha do cliente: plano */
+.crm-plano-box{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--accent,#c9a84c);border-radius:10px;padding:10px 12px;margin:10px 0}
+.crm-plano-box i{color:var(--accent,#c9a84c)}
+
+/* calendário de recebíveis */
+.rc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.rc-cab{font-size:.72rem;text-align:center;opacity:.7;padding:4px 0}
+.rc-dia{min-height:96px;border:1px solid var(--border,rgba(127,127,127,.25));border-radius:10px;padding:6px;cursor:pointer;background:var(--bg2,transparent);display:flex;flex-direction:column;gap:3px;text-align:left;color:inherit;font:inherit}
+.rc-dia:hover,.rc-dia:focus-visible{border-color:var(--accent,#c9a84c);outline:none}
+.rc-dia.fora{visibility:hidden}
+.rc-dia.hoje{border:2px solid var(--accent,#c9a84c)}
+.rc-dia .n{font-weight:800;font-size:.85rem}
+.rc-dia .v{font-size:.72rem;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+.rc-dia .v i{font-style:normal;opacity:.8}
+.rc-tot{margin-top:auto;font-weight:800;font-size:.8rem;color:var(--verde,#2e7d4a)}
+.rc-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.78rem;margin:6px 0 10px}
+.rc-leg span::before,.rc-dot::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.rc-c-pix{--c:#2e9e6b}.rc-c-dinheiro{--c:#8a8f3a}.rc-c-cartao{--c:#2f80ed}.rc-c-asaas{--c:#7b5cff}.rc-c-manual{--c:#c9a84c}.rc-c-cashpag{--c:#e5534b}.rc-c-outro{--c:#888}
+.rc-dot{font-size:.72rem}
+@media(max-width:700px){.rc-cal{grid-template-columns:minmax(0,1fr)}.rc-cab,.rc-dia.fora{display:none}.rc-dia{min-height:0}}
+
+/* v91.1 recebíveis organizado */
+.rc-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rc-barra .v15-mes{margin:0}
+.rc-grade{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+@media(max-width:1000px){.rc-grade{grid-template-columns:minmax(0,1fr)}}
+.rc-dia{min-height:74px;gap:4px;align-items:flex-start}
+.rc-dia.tem{background:rgba(201,168,76,.06)}
+.rc-pill{display:inline-block;font-size:.72rem;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.rc-pill.rec{background:rgba(46,125,74,.16);color:#2e9e6b}
+.rc-pill.prev{background:rgba(201,168,76,.2);color:#a8872e}
+.rc-pill.venc{background:rgba(179,38,30,.15);color:#e5534b}
+.rc-leg{align-items:center}
+.rc-leg .rc-pill::before{display:none}
+.rc-tab{width:100%;border-collapse:collapse;font-size:.82rem}
+.rc-tab th,.rc-tab td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--border,rgba(127,127,127,.2))}
+.rc-tab td:not(:first-child),.rc-tab th:not(:first-child){text-align:right;white-space:nowrap}
+.rc-ldia{border-bottom:1px solid var(--border,rgba(127,127,127,.2));padding:8px 0}
+.rc-ldia.hoje{border-left:3px solid var(--accent,#c9a84c);padding-left:8px}
+.rc-ltopo{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;width:100%;flex-wrap:wrap}
+.rc-ltot{margin-left:auto;display:flex;gap:4px}
+.rc-lnomes{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:.78rem}
+@media(max-width:700px){.rc-cal{grid-template-columns:repeat(7,minmax(0,1fr))}.rc-cab{display:block}.rc-dia.fora{display:block;visibility:hidden}.rc-dia{min-height:54px;padding:3px}.rc-pill{font-size:.6rem;padding:0 3px}}
+
+/* v94: cor do plano na agenda */
+.ag-ev.cor-plano,.ag-mini.cor-plano{background:color-mix(in srgb,var(--evc) 22%,#fff);border-color:var(--evc);color:#111}
+[data-tema="escuro"] .ag-ev.cor-plano,[data-tema="escuro"] .ag-mini.cor-plano,[data-tema="escuro"] .ag-mini.cor-plano{background:color-mix(in srgb,var(--evc) 45%,#1a1a1a);color:#fff}
+.cad-cores{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cad-cor{width:30px;height:30px;border-radius:50%;border:2px solid rgba(127,127,127,.35);cursor:pointer;padding:0}
+.cad-cor:hover,.cad-cor:focus-visible{outline:2px solid var(--accent,#c9a84c);outline-offset:2px}
+.cad-cores input[type=color]{width:42px;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.cad-auto{display:flex;gap:6px;align-items:center;font-size:.85rem;margin:0}
+.cad-auto input{width:auto}
+
+/* v95: desconto no fechamento */
+.cm-desc{border:1px solid var(--accent,#c9a84c);border-radius:12px;padding:10px 12px;margin:10px 0}
+.cm-desc-topo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cm-pcts{display:flex;gap:6px;flex-wrap:wrap}
+.cm-pcts button{border:1px solid var(--border,#ccc);background:none;color:inherit;border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+.cm-pcts button:hover{border-color:var(--accent,#c9a84c)}
+.cm-dprod{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border,rgba(127,127,127,.2))}
+.cm-dprod small{display:block}
+@media(max-width:520px){.cm-dprod{grid-template-columns:minmax(0,1fr) 80px}.cm-dprod .cm-pcts{grid-column:1/-1}}
+
+/* v97: editar extras */
+.ex-linha{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
+
+/* v100: pesquisa na Cobrança */
+.cob-busca{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--borda,rgba(201,168,76,.25));border-radius:var(--r,12px);padding:0 12px;margin:0 0 10px}
+.cob-busca i{color:var(--muted)}
+.cob-busca input{flex:1;border:0;background:transparent;color:inherit;font:inherit;padding:11px 0;outline:none;min-width:0}
+.cob-busca:focus-within{border-color:var(--accent,#C9A84C)}
+
+/* v102 */
+.cm-dtodos{border-top:1px dashed var(--borda,rgba(201,168,76,.3));padding-top:8px;margin-top:4px}

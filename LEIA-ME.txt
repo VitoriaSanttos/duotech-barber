@@ -1,0 +1,1513 @@
+VERSÃO 112 — Meu Clube (substitui o clube de pontos simples da 111; inclui tudo da 110, 109 e 108)
+=================================================================================================
+O QUE MUDA PARA O CLIENTE (app de agendamento, aba "Clube")
+- Cartão digital com a cor da categoria: Clube Normal (preto), Gold (dourado), Platinum (prateado)
+  e Diamond (preto com diamante), com o nome, "membro desde" e a mensagem do Thiago para a categoria.
+- Saldo de pontos. Assinante vê o saldo de assinante e, se tiver, o saldo avulso separado.
+- Barra até o próximo prêmio, contagem do presente anual (ex.: 9 de 12 mensalidades seguidas),
+  aviso de pontos perto de vencer e aviso de pagamento pendente (trava os prêmios exclusivos).
+- Catálogo do Clube Normal e catálogo exclusivo de assinantes, com o botão Trocar.
+- Meus prêmios (código para mostrar no balcão), extrato com a validade de cada ponto e o regulamento.
+- Avisos no celular (para quem ativou): perto do prêmio, já pode trocar, pontos vencendo
+  e presente anual conquistado. O WhatsApp entra quando a integração estiver ligada.
+- Enquanto o Meu Clube estiver desligado no painel, o app continua mostrando o clube antigo.
+  Arquivos: js/meu-clube-cliente.js (novo), js/cliente.js, css/v112.css (novo), agendar.html.
+
+O QUE MUDA NO PAINEL (menu "Meu Clube", no lugar de "Clube de pontos")
+- Resumo: pontos do mês, trocas, dar baixa pelo código, trocas esperando entrega (entregar ou
+  cancelar devolvendo os pontos), presentes anuais para entregar e o custo do mês.
+- Membros: busca e filtro por categoria; ficha com cartão, saldos, catálogo com "Trocar agora"
+  no balcão, categoria à mão (ex.: Platinum para um cliente), ajuste de pontos com motivo e extrato.
+- Prêmios: os dois catálogos, com pontos, estoque, custo para a barbearia e ligar/desligar.
+- Categorias: cores, pontos por real (Platinum 1,2 e Diamond 1,4), valor mínimo para Diamond
+  (R$ 500), presente anual e custo, benefícios e mensagem. Embaixo, a categoria de cada plano e o
+  "plano equivalente" (proteção contra reajuste do Platinum).
+- Campanhas: ex. pontos em dobro num período, para todas ou só algumas categorias.
+- Custo dos prêmios: receita que gera pontos, custo das trocas e dos presentes, % sobre a receita
+  contra a meta (5%), gráfico de 6 meses, prêmios do mês, o que já está comprometido e prêmios sem custo.
+- Regras: ligar/desligar e data de início, validade (18 meses), meta, avisos, o que do caixa gera
+  pontos (mensalidades, atendimentos, sinal, produtos, loja) e o regulamento.
+  Arquivos: js/v112-meu-clube.js (novo), css/v112.css (novo), index.html.
+
+COMO OS PONTOS ENTRAM (no banco, sozinhos)
+- Pelo caixa: lançamento de entrada PAGO, nas categorias marcadas em Regras, ligado a um cliente
+  (pela comanda ou pela mensalidade). Pela loja: pedido pago (sem a entrega).
+- Não geram pontos: cortesia, troca, permuta, atendimento incluído no plano, o que veio do
+  sistema antigo e o que for antes da data de início.
+- Desfez o pagamento, mudou o valor ou apagou o lançamento: os pontos são corrigidos (estorno).
+- Avulso e assinante em saldos separados. Validade de 18 meses por lote de pontos.
+- Todo dia às 6h07 uma rotina vence os pontos antigos, manda os avisos e registra os presentes anuais.
+
+BANCO (PRECISA APLICAR ANTES — conferir no topo do Supabase que o projeto é o duotech-barber)
+1) v109_plano_assinante.sql, se ainda não foi aplicado (é da versão 109).
+2) v112_meu_clube.sql: tabelas do Meu Clube, novos campos nos planos, no histórico de pontos,
+   nos prêmios e nas trocas, cálculo automático pelo caixa e pela loja, funções do painel e do app,
+   rotina diária. Pode rodar mais de uma vez. NÃO muda ponto nem dado de cliente; o Meu Clube
+   fica DESLIGADO até alguém ligar no painel.
+3) v112_meu_clube_thiago.sql: configura a Thiago Prado (regulamento, validade 18 meses, meta 5%,
+   Platinum nos planos do Rodolfo, Lucas Rincon e Henrique (torquatro), permuta fora do clube,
+   prêmios dos dois catálogos) e desliga os prêmios antigos (Risquinho, Sobrancelha, Corte e
+   Barba a vapor grátis). Também deixa o clube desligado.
+- NÃO rodar o v111_clube_pontos.sql: o Meu Clube substitui ele. Se for rodado depois, os
+  pontos voltam a ser calculados pelo jeito antigo junto com o novo.
+- Sem o banco aplicado, a tela Meu Clube avisa "Falta rodar o SQL da versão 112" e o app
+  continua com o clube antigo.
+
+COMO PUBLICAR
+- Primeiro o banco (passos 1, 2 e 3), depois suba este zip inteiro no Cloudflare e aperte
+  Ctrl+Shift+R uma vez. No dia do lançamento: painel > Meu Clube > Regras > Ligar o Meu Clube.
+- Antes de ligar: preencher o custo de cada prêmio (aba Prêmios) para o relatório de custo.
+
+VERSÃO 111 — Qual plano na comanda, clube de pontos com regra à escolha e painel do aplicativo
+(inclui tudo da 110, 109 e 108)
+=================================================================================================
+PAINEL
+1) Fechar/Editar comanda e Novo agendamento: quando a forma é "Plano", aparece "Qual plano".
+   Dá para escolher o plano de outra pessoa (ex.: Cauã usando o plano do pai, Carlos Eduardo).
+   O plano escolhido fica gravado no agendamento e a comanda fecha por ele.
+   Arquivo: js/agenda-real.js.
+2) Clube de pontos (menu Clube de pontos):
+   - "Mudar a regra": o Thiago escolhe como o cliente avulso ganha pontos:
+     por valor gasto (pontos por R$ 1), por visita (pontos por atendimento) ou por meses seguidos
+     (1 ponto no primeiro atendimento de cada mês; se pular um mês inteiro, volta para zero).
+     Opção de começar todo mundo do zero ao trocar de regra.
+   - Prêmios: criar, editar, ligar e desligar direto nessa tela (ex.: barba a vapor grátis,
+     corte grátis), cada um com quantos pontos ou meses precisa.
+   - "Ver os pontos de um cliente": saldo, quanto falta para cada prêmio, últimos movimentos e
+     botão "Dar prêmio" para entregar no balcão, sem o cliente precisar do app.
+   - Continua: dar baixa pelo código do app e ranking.
+   Arquivo: js/v15-visao.js.
+3) App do cliente: a aba do clube mostra a regra escolhida (por valor, por visita ou meses
+   seguidos). Arquivo: js/cliente.js e agendar.html.
+4) Acessos dos clientes: novo quadro "Aplicativo" no topo, com
+   - clientes que já agendaram pelo app,
+   - agendamentos pelo app no mês e a % do mês,
+   - agendamentos pelo app desde o começo,
+   - clientes cadastrados que ainda não entraram,
+   - barras dos últimos 6 meses: app x balcão.
+   Nova aba "Ainda não entraram (todos)" com o botão Convidar no WhatsApp.
+   Arquivo: js/v36-acessos.js.
+
+BANCO (PRECISA APLICAR ANTES, NESTA ORDEM)
+1) v109_plano_assinante.sql (regras por assinante e quem mais pode usar o plano).
+2) v111_clube_pontos.sql: cria 2 campos na empresa (modo do clube e pontos por visita) e 1 campo
+   no histórico de pontos; troca o cálculo dos pontos para seguir o modo escolhido (começa em
+   "por valor", igual a hoje); funções pontos_regra_salvar e pontos_resgatar_balcao; o painel do
+   clube passa a trazer a regra e todos os prêmios; o link do cliente passa a mandar o modo.
+   Não muda nenhum ponto nem dado de cliente.
+- Sem o banco aplicado, o painel abre como antes e as telas novas avisam que falta a atualização.
+
+COMO PUBLICAR
+- Primeiro o banco (109 e depois 111), depois suba este zip inteiro no Cloudflare e aperte
+  Ctrl+Shift+R uma vez.
+
+VERSÃO 110 — Agenda de 10 em 10 minutos (inclui tudo da 109 e da 108)
+=====================================================================
+PAINEL
+1) Agenda > visão Dia: a coluna de horários mostra todos os horários de 10 em 10 minutos
+   (17:00, 17:10, 17:20, 17:30, 17:40, 17:50, 18:00...), o dia inteiro. A hora cheia fica em negrito.
+2) A grade ficou mais alta (22px a cada 10 min) para caber os horários. Clicar num espaço vazio
+   abre o Novo agendamento no horário de 10 em 10 daquele ponto.
+3) Arrastar cliente e esticar o horário seguem a mesma escala nova.
+   Arquivos: js/agenda.js, js/v63-arrastar.js, js/v89-esticar.js, css/v110.css (novo) e index.html.
+BANCO: nada novo nesta versão. Continua valendo o aviso da 109 abaixo (v109_plano_assinante.sql).
+Depois de publicar: Ctrl+Shift+R.
+
+VERSÃO 109 — Regras do plano por assinante e outra pessoa usando o plano (inclui tudo da 108)
+===============================================================================================
+PAINEL
+1) Clube Gold > assinante > "Regras deste assinante e quem mais pode usar".
+   - De quanto em quanto tempo: ex. 1 atendimento a cada 15 dias (caso do Rogério, plano Zucão).
+   - Atendimentos por mês só para este assinante.
+   - Anotação para a equipe (aparece no Novo agendamento).
+   Em branco = segue a regra do plano. Muda só este assinante, não o plano.
+2) Na mesma tela, "Quem mais pode usar este plano": adiciona outra pessoa (ex. o filho que usa
+   os atendimentos que o pai paga). Na agenda, a comanda dessa pessoa fecha pelo plano do titular
+   e conta no limite do titular.
+3) Novo agendamento mostra "Usa o plano de Fulano", o intervalo e a anotação.
+   Detalhes do assinante mostram "usado por Fulano" nas visitas.
+   Arquivos: js/v15-clube.js e js/agenda-real.js.
+
+BANCO (PRECISA APLICAR ANTES): v109_plano_assinante.sql
+- Cria 3 campos vazios na assinatura, uma tabela nova vazia e as funções clube_regras_salvar e
+  clube_usuario. Muda o fechar comanda "pelo plano" para achar o plano do titular e respeitar o
+  intervalo (no mesmo dia pode usar de novo). Não muda nenhum dado de cliente.
+- Sem o banco aplicado, o painel continua funcionando como a 108; só a tela nova avisa que falta
+  a atualização.
+
+COMO PUBLICAR
+- Primeiro o banco, depois suba este zip inteiro no Cloudflare e aperte Ctrl+Shift+R uma vez.
+
+VERSÃO 108 — Hora que chegou, que começou e que terminou (inclui tudo da 107)
+==============================================================================
+PAINEL
+1) Novo agendamento: caixa "Horários do atendimento" com Chegou, Começou e Terminou (saiu).
+   É opcional. Com o encaixe ligado, ela já vem aberta. Se o Terminou for preenchido, o horário
+   na agenda vai até ele. Serve para lançar um atendimento que já aconteceu com as horas certas.
+2) Fechar atendimento: a mesma caixa, já preenchida (começou = horário marcado, terminou = agora
+   ou o fim do horário, se o dia já passou). Corrija se precisar e feche normalmente.
+3) Agendamento aberto ou já fechado: botão "Editar horários". Muda a entrada e a saída na agenda
+   e as horas de chegada, começo e fim. Não mexe em valor, caixa nem comissão.
+   O detalhe do agendamento mostra "Chegou · começou · terminou" quando houver.
+   Banco: não precisa de mudança (usa chegou_em, atendimento_inicio e atendimento_fim, que já existem).
+   Atenção: preencher a chegada num atendimento que não tinha chegada manda o aviso
+   "Cliente chegou" para a equipe, como hoje acontece quando o cliente aperta Cheguei.
+   Arquivo: js/agenda-real.js.
+
+COMO PUBLICAR
+- Suba este zip inteiro no Cloudflare, como nas outras versões.
+- Depois de publicar, abra o painel e aperte Ctrl+Shift+R uma vez.
+
+VERSÃO 107 — Encaixe no painel + menu sem item repetido (inclui tudo da 106)
+=============================================================================
+PAINEL
+1) Menu lateral: "Níveis e indicação" aparecia duas vezes (Clube Gold e Configurações).
+   Agora fica só no Clube Gold. A tela é a mesma.
+2) Novo agendamento > chave Encaixe: com ela ligada, o painel avisa se o barbeiro já tem
+   alguém naquele horário ("Fulano às 19:00. Encaixar mesmo assim?") e salva como encaixe.
+   - Hora a mais: só deixa de contar quando o encaixe cai junto com outro cliente.
+   - Encaixe com horário que já passou abre direto o "Fechar atendimento".
+   - Na agenda do dia, dois horários do mesmo barbeiro ao mesmo tempo aparecem lado a lado,
+     e o encaixe ganha um raio.
+   Para dois clientes no mesmo horário do mesmo barbeiro, o banco precisa da mudança do
+   encaixe (v1_encaixe.sql). Sem ela, o resto do encaixe funciona e o painel não quebra.
+   Atenção: o caixa do atendimento fechado entra com a data do dia em que fecha.
+   Arquivos: js/agenda-real.js e js/agenda.js.
+
+COMO PUBLICAR
+- Suba este zip inteiro no Cloudflare, como nas outras versões.
+- Depois de publicar, abra o painel e aperte Ctrl+Shift+R uma vez.
+
+VERSÃO 106 — Cursor que não sai do campo + janelas que não fecham sozinhas + barbeiro obrigatório no app
+==========================================================================================================
+PAINEL
+1) Cursor da busca: depois de buscar um cliente (CRM, Clientes, Convidar, Acessos, Remarketing),
+   o cursor continua piscando no campo, no mesmo lugar. Vale também para a nota e a tarefa da ficha
+   do cliente: depois de salvar, o cursor volta para o campo.
+   Clicar num espaço vazio da mesma caixa ou janela não tira mais o cursor do campo.
+2) Janelas: não fecham mais com clique no fundo escuro (a pessoa perdia o que estava digitando).
+   Fecham no X, em Cancelar ou com a tecla Esc.
+   No computador, ao abrir uma janela, o cursor já vai para o primeiro campo.
+   O menu "Mais" do celular continua fechando ao tocar fora.
+   Arquivos: js/v106-foco.js (novo) e js/modais.js.
+
+APP DO CLIENTE (agendar.html)
+3) Saiu a opção "Sem preferência" no novo agendamento. O cliente escolhe o barbeiro antes de ver
+   os horários. Se a barbearia tiver só um barbeiro, ele já vem marcado.
+   Os agendamentos que já existem não mudam.
+   Arquivo: js/cliente.js.
+
+COMO PUBLICAR
+- Suba este zip inteiro no Cloudflare, como nas outras versões. Não precisa SQL.
+- Depois de publicar, abra o painel e aperte Ctrl+Shift+R uma vez para pegar a versão nova.
+
+VERSÃO 76 — Painel da DuoTech + ícone da aba
+=============================================
+1) NOVO duotech.html — o SEU painel (dona da DuoTech). Entre com a conta da DuoTech
+   (vitoriasantosdevl@gmail.com). Mostra:
+   - receita por mês, barbearias, testes acabando em 3 dias, atrasadas
+   - cada barbearia: situação (teste / pagando / atrasada / teste acabou / pausada), plano,
+     mensalidade, dono, clientes, assinantes, barbeiros, agendamentos dos últimos 30 dias
+   - botões: Recebi a mensalidade (1, 2, 3, 6 ou 12 meses) · +7 dias de teste · Pausar/Reativar ·
+     Editar (plano, mensalidade, datas, anotação) · WhatsApp do dono · App do cliente
+   - tabela dos planos da DuoTech (Start R$ 149,90 · Pro R$ 249,90 · Premium R$ 397) para editar.
+   Barbearia pausada ou com teste vencido vê "Sistema pausado" no painel e no app.
+2) Ícone da aba: a logo da Thiago Prado só aparece no Thiago. Nas outras barbearias aparece
+   o ícone da DuoTech e, depois do login/abertura do app, a logo da própria barbearia.
+Banco já atualizado (super_painel, super_registrar_pagamento, super_barbearia_salvar, super_plano_salvar).
+
+VERSÃO 75 — Base SaaS (várias barbearias no mesmo sistema)
+===========================================================
+O QUE MUDOU
+1) O sistema descobre a barbearia sozinho:
+   - domínio próprio (o do Thiago continua igual: tp.thiagopradobarbearia.com.br)
+   - ou ?b=nome-da-barbearia no fim do link (ex.: agendar.html?b=barbearia-do-ze)
+   - o celular lembra a última barbearia aberta.
+   Para outra barbearia não aparece nada do Thiago (logo, nome, WhatsApp, Pix, prótese, cursos).
+2) Painel: a barbearia é a do LOGIN (cada dono só vê a própria). Nome, logo e cor vêm do banco.
+   Mensagens do CRM/cobrança/acessos usam o nome e o Pix de cada barbearia.
+3) NOVO cadastro.html — cadastro guiado em 7 passos:
+   barbearia → logo e cor → horários → serviços e preços → equipe → Pix → conta do dono.
+   Cria tudo sozinho com 7 dias de teste grátis e já mostra o link do app e do painel.
+   Na tela de login do painel (fora do domínio do Thiago) aparece "Teste grátis por 7 dias".
+4) App do cliente instalado no celular leva o nome e a logo da barbearia dele.
+
+COMO PUBLICAR
+- Thiago: suba este zip normalmente no projeto dele (nada muda para ele).
+- Site da DuoTech para vender: crie um projeto NOVO no Cloudflare Pages (ex.: duotechbarber)
+  com ESTE MESMO zip. Lá não tem barbearia padrão: o dono entra por /cadastro.html.
+  Link do cliente de cada barbearia: https://SEU-SITE/agendar.html?b=SLUG
+
+AINDA NÃO (próximas etapas)
+- Cartão automático (Asaas) por barbearia: hoje só a conta do Thiago está ligada.
+  As barbearias novas usam Pix direto (com comprovante) até a próxima versão.
+- Painel da DuoTech para ver/pausar todas as barbearias e cobrar a mensalidade do SaaS.
+Banco e funções do Supabase já atualizados (barbearia-nova v2, minha_barbearia). Não precisa SQL.
+
+VERSÃO 74 — Pix com comprovante no WhatsApp + aviso no painel
+================================================================
+APP DO CLIENTE
+- Na tela do Pix: "Depois de pagar, toque em Já paguei · enviar comprovante".
+- Botão "Já paguei · enviar comprovante" + aviso: "A baixa só é feita depois que a barbearia recebe o comprovante".
+- Depois de tocar: "Falta só 1 passo: o comprovante" com o botão "Enviar comprovante no WhatsApp"
+  (mensagem pronta; o cliente anexa a foto/PDF pelo clipe).
+- Enquanto a barbearia não confirma, o Meu plano mostra "Já mandou o comprovante?" com o botão do WhatsApp.
+PAINEL
+- Caixa no canto de baixo: "X clientes avisaram que pagaram no Pix", em qualquer tela.
+  Cada um com: WhatsApp · "Recebi · dar baixa" (entra no Financeiro e renova o plano) · "Não caiu".
+- Quando chega um aviso novo: alerta na tela, número na aba do navegador e aviso do navegador
+  (toque na caixa uma vez para permitir).
+Banco: já atualizado (pix_avisos e pix_nao_caiu). Não precisa colar SQL.
+
+VERSÃO 73 — Pix direto para a barbearia + cartão automático pelo Asaas (para todos)
+=====================================================================================
+No app do cliente (Meu plano), todo plano ativo mostra "Como você quer pagar?":
+- PAGAR COM PIX → chave Pix da barbearia (o dinheiro cai direto na conta dela). O cliente toca
+  "Já paguei" e a barbearia confirma no painel, como sempre.
+- CARTÃO AUTOMÁTICO → Asaas. Pede o CPF só na 1ª vez, abre a página segura, volta para o app.
+  Daí em diante a mensalidade sai sozinha e entra sozinha no Financeiro.
+- Quem está no cartão vê "Cartão automático · final XXXX · próxima cobrança", "Trocar cartão" e
+  "Voltar a pagar no Pix" (desliga o cartão no Asaas e volta para o Pix da barbearia).
+- Cartão recusado: aparece o aviso e as opções trocar cartão / voltar ao Pix.
+Painel → CRM → Migração: "Gerar link do Asaas" agora cria cobrança só no cartão.
+Função "asaas" do Supabase já atualizada (v19). Não precisa SQL.
+
+VERSÃO 72 — Cliente ativa o cartão sozinho pelo app
+=====================================================
+- Plano com cobrança Asaas que ainda não tem cartão (ex.: quem veio do CashPag): no "Meu plano"
+  aparece "Cadastrar meu cartão". O app pede o CPF (só na 1ª vez), cria a cobrança no cartão e abre
+  a página segura do Asaas. Vencido = cobra hoje; ainda no prazo = cobra no vencimento.
+- Nesses planos o botão "Pagar com Pix" vira o fluxo do cartão.
+- Corrigido no banco: "Meu plano" dava erro para todos os assinantes (vantagens do plano).
+- Corrigido no banco: permissão da função que consulta o cartão.
+Função "asaas" do Supabase já atualizada (v18). Não precisa SQL.
+
+VERSÃO 71 — Cartão "dentro do app"
+====================================
+1) "Cadastrar meu cartão" abre a página segura do Asaas NA MESMA TELA e, ao pagar,
+   o Asaas devolve o cliente para o app (agendar.html?pago=1).
+2) De volta ao app: abre em Planos, avisa "Pagamento enviado! Estamos confirmando…" e confere
+   sozinho por até 30 s; quando confirma, mostra "Cartão cadastrado · final XXXX · próxima cobrança DD/MM".
+3) "Trocar cartão": se houver mensalidade em aberto ou recusada, abre a página do Asaas para pagar com
+   outro cartão; se não houver, chama a barbearia no WhatsApp.
+IMPORTANTE (uma vez só): no Asaas → Configurações da conta → Informações, o campo Site precisa ter
+   https://tp.thiagopradobarbearia.com.br  — sem isso o Asaas não faz a volta automática (o pagamento
+   funciona igual; o cliente só volta ao app sozinho).
+Função "asaas" do Supabase já atualizada (v17). Não precisa SQL.
+
+VERSÃO 70 — Migração CashPag → Asaas + cartão no app do cliente
+==================================================================
+O que mudou:
+1) CRM → Migração: cada cliente agora mostra
+   - "Já pagou no CashPag em DD/MM · próxima mensalidade DD/MM"
+   - status: Falta gerar o link / Link pronto / Link enviado (aguardando) / Pagou no Asaas DD/MM
+   - botão "Gerar link do Asaas" (pede o CPF se precisar) e "Mandar link do Asaas" pelo WhatsApp
+   - "Cancelar no CashPag!" só aparece DEPOIS que o cliente pagou no Asaas
+   - filtros novos: Falta gerar o link · Já pagou no Asaas
+2) Caixa "Confirmação automática do Asaas" no topo da Migração:
+   - mostra se o aviso automático está ligado
+   - "Buscar pagamentos no Asaas": dá baixa no que pagou e não entrou sozinho
+   - "Arrumar o aviso automático": religa o webhook com a senha certa
+3) App do cliente (Meu plano): "Cadastrar meu cartão", "Cartão cadastrado · próxima cobrança",
+   "Trocar cartão"; ao voltar do Asaas o app atualiza sozinho.
+Banco e funções do Supabase: já atualizados (não precisa colar SQL).
+Como subir: Cloudflare Pages → envie a pasta inteira deste zip.
+
+THIAGO PRADO BARBEARIA · VERSÃO 22 · VERIFICAÇÃO COMPLETA + TERMOS E LGPD
+==================================================
+O versao-22.sql JÁ INCLUI as versões 15 a 21. Rode só ele.
+Projeto: duotech-barber (confira no topo). Nunca no DuoTech Beauty.
+
+!!! URGENTE: ENCONTREI NA VERIFICAÇÃO (fora do app, no Supabase) !!!
+  1. PAGAMENTO NO CARTÃO NÃO ESTÁ SENDO CONFIRMADO
+     A função "asaas-webhook" publicada é a da versão 15 e está com
+     "Verify JWT" LIGADO. Com isso o Asaas é barrado e o sistema não
+     fica sabendo quando um cartão é pago (loja, pacote, sinal da
+     emergência, cursos). A função "asaas" também está numa versão
+     antiga (de 24/11), sem as opções novas.
+     COMO ARRUMAR: Supabase → Edge Functions → publique de novo
+     "asaas" e "asaas-webhook" com o conteúdo do edge-functions.zip.
+     Na "asaas-webhook", deixe "Verify JWT" DESLIGADO
+     (Settings da função → Verify JWT with legacy secret → off).
+  2. AVISOS NO CELULAR NÃO SAEM
+     A função "avisar" responde erro porque faltam as chaves VAPID nos
+     Secrets (Edge Functions → Secrets). O agendamento a cada 10 min
+     está ligado; falta só colocar as chaves (VAPID_PUBLIC_KEY,
+     VAPID_PRIVATE_KEY, VAPID_SUBJECT). Quem coloca é você, direto no
+     Supabase — nunca mande a chave por chat ou WhatsApp.
+  3. SENHA VAZADA
+     Supabase → Authentication → Sign In / Providers (ou Security) →
+     ligue "Leaked password protection". Impede a equipe de usar senha
+     que já vazou na internet.
+
+O QUE MAIS A VERIFICAÇÃO ACHOU E JÁ FOI CORRIGIDO NESTA VERSÃO
+  • Estoque vendido em dobro: dois clientes podiam comprar a última
+    unidade ao mesmo tempo. Agora o que está em pedido aberto fica
+    reservado; o produto mostra "esgotado" quando acabar de verdade.
+  • Entrega para "hoje" tarde da noite: um pedido às 23h podia marcar
+    entrega para o mesmo dia. Agora há um horário limite (15h): depois
+    dele, o primeiro dia de entrega é o próximo. Muda em Loja (pedidos)
+    → Entrega e retirada → "Entrega no mesmo dia só para pedidos até".
+  • Segurança do banco: 17 funções internas ganharam endereço fixo de
+    busca e as funções de gatilho não podem mais ser chamadas de fora.
+  • Testei de novo as 52 telas do painel e todas as telas do cliente
+    (app, site, Academia, bio): sem erros.
+
+TERMOS DE USO, PRIVACIDADE E LGPD (novo)
+  • Página nova termos.html com 3 partes: Termos de uso, Política de
+    privacidade e Seus direitos (LGPD). Link no rodapé do app de
+    agendamentos, do site, da Academia e da bio.
+  • Ela se preenche sozinha com os dados da barbearia (nome, endereço,
+    WhatsApp, prazo de cancelamento, política de sinal).
+  • Criar conta (app, site, loja do site, Academia e convite de
+    migração) agora pede a caixinha "Li e aceito os Termos e a Política
+    de privacidade". Sem marcar, não cria. O sistema guarda a data.
+  • Quem já tinha conta vê um aviso para aceitar os termos em
+    Minha conta (uma vez só).
+  • Minha conta → Privacidade: "Baixar meus dados" (arquivo com tudo
+    que a barbearia tem do cliente) e "Excluir minha conta". A exclusão
+    pede para digitar EXCLUIR, não deixa se houver plano ativo, horário
+    marcado ou pedido aberto, e apaga nome, WhatsApp, e-mail e senha.
+    Atendimentos e vendas ficam no Financeiro sem o nome (a lei permite
+    guardar por obrigação fiscal). A equipe recebe aviso.
+  • Painel → Configurações → Privacidade e termos: preencha RAZÃO
+    SOCIAL, CNPJ, E-MAIL DE CONTATO e ENCARREGADO (quem responde pelos
+    dados, pode ser o Thiago). Ali também aparecem quantos clientes
+    aceitaram e as contas excluídas.
+  • IMPORTANTE: os textos são um modelo bem completo, mas não substituem
+    um advogado. Peça para o contador ou advogado da barbearia ler.
+
+COMO SUBIR
+  1. SQL: versao-22.sql → Run (projeto duotech-barber, confira no topo).
+     Não precisa rodar o loja-e-planos-thiago.sql de novo.
+  2. Funções: publique "asaas" e "asaas-webhook" (ver URGENTE acima).
+  3. Cloudflare → thiagoprado-teste-v22.zip. Abra o app e o site e
+     atualize a página.
+  4. Painel → Configurações → Privacidade e termos: preencha os dados.
+  SE SUBIR O APP ANTES DO SQL: a página de termos fica sem os dados e a
+  criação de conta dá erro. Rode o SQL e atualize.
+
+TESTADO NA VERSÃO 22
+  • SQL rodado 2 vezes num banco igual ao do Thiago, sem erros, e todos
+    os testes das versões anteriores de novo.
+  • Banco: aceite gravado no cadastro pelo link, baixar dados, excluir
+    conta (bloqueia com plano/horário/pedido), reserva de estoque,
+    horário limite da entrega, gatilhos fechados para fora.
+  • Navegador: termos.html com os dados da barbearia; cadastro sem
+    marcar a caixinha é barrado; baixar dados gera o arquivo; excluir
+    conta funciona; caixinha no site e na Academia; tela Privacidade e
+    termos do painel salva; horário limite salva.
+  • NÃO testado no banco de verdade nem com Asaas de verdade.
+
+THIAGO PRADO BARBEARIA · VERSÃO 21 · LOJA COMO LOJA ONLINE
+==================================================
+O versao-21.sql JÁ INCLUI as versões 15 a 20. Rode só ele.
+Projeto: duotech-barber (confira no topo). Nunca no DuoTech Beauty.
+Depois rode de novo o loja-e-planos-thiago.sql (ele não duplica nada:
+só coloca os dias de entrega de Orlândia e Morro Agudo).
+
+O QUE MUDOU
+  TELA TRAVADA NO "FAZER PEDIDO" (corrigido)
+  • Ao escolher "Pagar agora pelo app", o pedido era criado mas a tela
+    ficava parada. Agora abre o pagamento na hora. A linha "Entrega
+    grátis" também não aparece mais quando é retirada.
+
+  PRODUTOS DO MESMO TAMANHO
+  • Todos os cartões têm a mesma altura: foto quadrada, nome em até 3
+    linhas, descrição em até 2, preço e botão sempre no mesmo lugar.
+
+  ENDEREÇO COMPLETO E DIA DA ENTREGA
+  • Ao escolher "Receber em casa", o cliente preenche: cidade, dia da
+    entrega, rua, número, bairro e complemento (opcional). Sem rua e
+    bairro o pedido não vai. O endereço fica salvo para a próxima vez.
+  • O dia da entrega só mostra os dias que a cidade atende:
+      Orlândia: segunda a sábado, taxa R$ 5,00
+      Morro Agudo: segunda e quarta, taxa R$ 15,00 (CONFIRA A TAXA)
+    Domingo ficou desligado em Orlândia (a barbearia fecha). Se entregar
+    no domingo também, é só marcar.
+  • Painel → Loja (pedidos) → aba "Entrega e retirada": cidades, taxa,
+    dias de entrega (marcar os dias), entrega grátis acima de um valor,
+    pedido mínimo e aviso. Dá para colocar outra cidade.
+
+  STATUS DO PEDIDO (como na Shopee)
+  • O cliente acompanha cada passo, com data e hora:
+      Pedido feito → Aceito pela barbearia → Separado (ou Pronto para
+      retirar) → Saiu para entrega → Entregue
+    No app: Minha conta → Meus pedidos da loja (atualiza sozinho).
+    No site: botão "Meus pedidos" na Loja.
+    A cada passo o cliente recebe aviso no celular (se ativou os avisos).
+  • Painel → Loja (pedidos): "Aceitar pedido" → "Separado" → "Saiu para
+    entrega" → "Entregue" (na retirada: "Pronto para retirar" →
+    "Retirou"). O dia da entrega aparece no pedido. "Entregue/Retirou"
+    pergunta como pagou, baixa o estoque e lança no Financeiro.
+
+  LOJA NO SITE, SEM SAIR DA PÁGINA
+  • A Loja agora é a primeira seção do site, logo abaixo do topo.
+  • O cliente escolhe os produtos, entra com o WhatsApp e a senha (a
+    mesma conta do app) ou cria a conta ali mesmo, escolhe retirar ou
+    receber em casa, e paga na entrega, no Pix (QR na hora) ou no
+    cartão. Tudo na mesma página.
+  • No celular, 2 produtos por linha. Mostra 8 (12 no computador) e o
+    botão "Ver todos os produtos". Filtro por categoria.
+
+COMO SUBIR
+  1. SQL: versao-21.sql → Run. Depois loja-e-planos-thiago.sql → Run.
+  2. Funções: as mesmas da v20 (se já publicou, não precisa de novo).
+  3. Cloudflare → thiagoprado-teste-v21.zip. Abra o site e o app e
+     atualize a página (se ficar a versão velha, feche e abra de novo).
+
+TESTADO NA VERSÃO 21
+  • SQL rodado 2 vezes num banco igual ao do Thiago, sem erros.
+  • Banco: sem rua/bairro não aceita; dia fora dos dias da cidade é
+    trocado pelo próximo dia válido; aceitar → separado → saiu →
+    entregue com data e hora de cada passo.
+  • Navegador: app (celular) com cartões do mesmo tamanho, pedido com
+    entrega em Morro Agudo e "pagar agora" sem travar, linha do tempo em
+    Minha conta; site com loja na primeira seção, compra completa com
+    login e entrega em Orlândia (R$ 75 + R$ 5), "Meus pedidos"; painel
+    aceitando pedido e salvando os dias de entrega. Sem erros.
+
+==================================================
+VERSÃO 20
+Projeto: duotech-barber. Confira o nome no topo do SQL Editor.
+Nunca rode no projeto do DuoTech Beauty.
+
+NOVIDADES DA VERSÃO 20
+  LOJA NO SITE E NO APP, COM ENTREGA
+  • Site (site.html): nova seção "Loja" com os produtos. "Comprar" abre o
+    app já com o produto na sacola.
+  • App: na hora de fechar o pedido, o cliente escolhe "Retirar na
+    barbearia" ou "Receber em casa" (cidade + endereço). A taxa entra no
+    total sozinha. O endereço fica salvo para a próxima vez.
+  • Pagamento: na retirada/entrega (dinheiro, Pix ou maquininha) ou
+    agora pelo app (Pix ou cartão).
+  • Painel → Loja (pedidos): etiqueta Entrega/Retirada, endereço com
+    link do mapa e o botão "Saiu para entrega" (o cliente recebe o aviso
+    no celular). "Entregue" baixa o estoque e lança no Financeiro.
+  • Painel → Loja → aba "Entrega e retirada": ligar/desligar, cidades
+    com taxa e prazo (já vem Orlândia R$ 5 e Morro Agudo R$ 15: ajuste),
+    entrega grátis acima de um valor, pedido mínimo e um aviso.
+    A entrega começa DESLIGADA: ligue quando quiser.
+
+  LOJA PRONTA (arquivo loja-e-planos-thiago.sql)
+  • Cadastra os 32 produtos das fotos, com marca, tamanho e preço (Release,
+    Black White, Fox For Men, White Bull, Nudreads e outros), e abre a loja.
+  • Foto: cada produto entrou com um rótulo na cor da marca (nome e
+    tamanho). Para trocar pela foto de verdade: Painel → Estoque → toque no
+    produto → foto (pode tirar na hora, da prateleira). Fica muito melhor.
+  • Estoque: entrou 3 de cada. CONFIRA em Estoque e ajuste a quantidade
+    real (produto com 0 aparece "Esgotado").
+  • O "Leave-in" de R$ 90 foi cadastrado como Release; o de R$ 55 como
+    Black White (estava duas vezes na lista). Confira.
+  • Assinante paga 10% a menos nos produtos: o app já mostra o preço
+    riscado e cobra com desconto. Quem não assina vê "Assinante paga R$ X".
+  • Site: a seção Loja e o link "Loja" do menu só aparecem quando há
+    produtos (antes o link aparecia sem levar a lugar nenhum: corrigido).
+
+  COMO FUNCIONA O PLANO (no app, aba Planos)
+  • Cada plano ganhou "Como funciona este plano": o que está incluso, os
+    dias que vale, o desconto nos outros serviços com exemplos em reais
+    (ex.: Pigmentação de R$ 90 por R$ 81), o desconto nos produtos, como
+    agendar (até 7 dias antes, até 2 horários ao mesmo tempo) e como pagar.
+  • Painel → Clube Gold → Benefícios do assinante: muda tudo por plano.
+    O arquivo de dados já preenche como era no sistema antigo: 10% em
+    serviços e produtos, segunda a sábado, 7 dias, 2 horários.
+  • Fechar atendimento de assinante: aparece "Aplicar 10% no serviço"
+    (o barbeiro toca e o desconto entra).
+
+  APP DE AGENDAMENTO
+  • Prótese capilar e visagismo viraram quadros menores, logo abaixo
+    dos barbeiros. "Cursos" saiu da tela inicial (os cursos estão na
+    Academia, academia.html, e no site).
+
+  CORTE EMERGÊNCIA COM SINAL
+  • Quando o barbeiro aceita, o cliente recebe o aviso e paga 50% pelo
+    app (Pix ou cartão) para garantir. Se não pagar no prazo (padrão
+    60 minutos), o horário é liberado sozinho.
+  • O cliente já vê o valor do sinal antes de pedir.
+  • Painel → Corte emergência → "Valores e regras": muda a % (0 = sem
+    sinal) e o prazo. Pix: confira e toque em "Recebi o Pix" no pedido.
+    Cartão: confirma sozinho.
+
+  INDIQUE UM AMIGO (foco em assinatura)
+  • Painel → Configurações (ou Clube Gold) → Níveis e indicação → aba
+    "Indique um amigo". A barbearia escolhe:
+      - quando quem indica ganha: no 1º corte do amigo, quando ele
+        assinar um plano, ou o que vier primeiro;
+      - o que ganha: pontos, desconto na mensalidade ou os dois;
+      - % de desconto por amigo assinante (padrão 5%) e o máximo
+        somando amigos (padrão 25%);
+      - pontos de quem indica e de boas-vindas do amigo.
+  • O desconto vale enquanto o amigo continuar assinante e é calculado
+    sozinho (se ele cancelar, o desconto diminui). Pix: já vem no valor.
+    Cartão: o Asaas é atualizado sozinho no próximo aviso do Asaas (ou
+    pelo link "Atualizar no Asaas agora").
+  • Como a barbearia sabe quem indicou: aviso no celular da equipe
+    ("João veio por indicação de Pedro"), a lista "Quem indicou quem" e,
+    na agenda, ao abrir o horário aparece "Indicado por Pedro".
+  • O cliente vê no app quem o indicou, os amigos que indicou e o
+    desconto que já ganhou.
+  • ATENÇÃO: as regras padrão agora são "No que vier primeiro" e
+    "Desconto + pontos" (5% por amigo, até 25%). Confira antes de ligar.
+
+  NÍVEIS: REGRAS EDITÁVEIS
+  • Em Níveis e indicação → "Níveis do clube": nomes, mínimos e
+    benefícios (já existia) e agora o critério: por número de cortes ou
+    por valor gasto (R$) no período.
+
+  MIGRAR CLIENTES DE OUTRO SISTEMA (Configurações → Migrar clientes)
+  • Exporte a planilha do sistema antigo e cole (ou escolha o .csv).
+    Colunas: nome; whatsapp; email; nascimento; plano; valor; vence.
+    Tem "Baixar modelo". Mostra a prévia antes de importar.
+  • Assinantes entram com o plano, o valor que já pagam e o dia que
+    vence (nada é cobrado antes disso).
+  • Aba "Convites": mensagem pronta no WhatsApp com um link só daquele
+    cliente. Ele cria a senha e entra, sem precisar pedir senha.
+    (Serve também para cliente do balcão que tentou criar conta e
+    recebeu "peça sua senha": importe só nome e WhatsApp dele.)
+  • Aba "Plano no cartão": quem ainda paga no Pix, com mensagem pronta.
+    No app, em Minha conta → "Usar cartão", o cliente cadastra o cartão
+    na página segura do Asaas pagando a próxima mensalidade; depois
+    cobra sozinho todo mês. Se pagar antes do vencimento, o mês é somado
+    (não cobra em dobro).
+
+  PAGAMENTOS (Configurações → Pagamentos (Pix e cartão))
+  • Chave Pix da barbearia (a mesma de Personalidade).
+  • Situação do cartão (Asaas) e os passos para ligar.
+  • Cartão no balcão: venda o plano no Clube Gold escolhendo "Cartão
+    (Asaas)". O cliente abre o link no celular dele e digita o cartão
+    na página do Asaas. O número do cartão nunca passa pelo sistema
+    nem pela equipe.
+
+COMO SUBIR
+  1. SQL: Supabase → SQL Editor → New query → cole o versao-20.sql →
+     Run (confira o projeto no topo). DEPOIS, numa nova query, cole o
+     loja-e-planos-thiago.sql → Run (produtos + benefícios dos planos).
+  2. Funções (edge-functions.zip), todas com "Verify JWT" DESLIGADO:
+     • "asaas" e "asaas-webhook": atualizadas (sinal no cartão, plano do
+       Pix para o cartão sem cobrar antes do vencimento, desconto de
+       indicação no Asaas).
+     • "ia", "avisar" e "aula": iguais à v19.
+     Se quiser, eu publico para você: é só pedir.
+  3. Cloudflare Pages → projeto de teste → Upload assets →
+     thiagoprado-teste-v20.zip. Depois de aprovado, no projeto oficial.
+
+SE DER ERRO
+  • Subiu o app antes do SQL: a loja não fecha o pedido ("função não
+    encontrada"). Rode o SQL e atualize.
+  • Cartão do sinal ou do plano não abre: publique de novo a função
+    "asaas".
+
+TESTADO NA VERSÃO 20
+  • SQL rodado 2 vezes num banco igual ao do Thiago, sem erros.
+  • Banco: entrega (taxa, cidade fora da lista, endereço curto, grátis
+    acima do valor, saiu/entregue, Financeiro); sinal do emergência (50%,
+    pago pelo aviso do Asaas, Financeiro, prazo vencido libera o
+    horário); indicação (amigo assina → pontos + 5% no plano de quem
+    indicou: R$ 160 → R$ 152; amigo cancela → volta ao normal);
+    níveis por valor gasto; migração (importa, plano com valor e
+    vencimento, erros por linha, convite, senha, plano do Pix para o
+    cartão sem cobrar antes do vencimento); outra barbearia sem acesso.
+  • Navegador (celular 390px): tela inicial, loja com entrega Morro
+    Agudo (total R$ 60 = 45 + 15), Minha conta, pagar sinal no Pix,
+    convite → criar senha → entrou, site → Comprar → app com a sacola.
+    Painel: loja, entrega, indicação, níveis, migração (importou 2),
+    convites, pagamentos, corte emergência. Sem erros.
+  NÃO TESTADO: no Supabase de verdade, Asaas de verdade (cartão e
+  atualização de valor), celular de verdade.
+
+  • Também testado: 32 produtos cadastrados (2 vezes, sem duplicar),
+    "Como funciona" nos 7 planos, preço de assinante na loja (R$ 75 →
+    R$ 67,50 cobrado no pedido) e o botão de desconto no fechamento.
+
+==================================================
+VERSÃO 19
+Projeto: duotech-barber. Confira o nome no topo do SQL Editor.
+Nunca rode no projeto do DuoTech Beauty.
+
+NOVIDADES DA VERSÃO 19
+  PÁGINA DA ACADEMIA (para alunos e barbeiros de fora)
+  • Endereço novo: academia.html (ex.: seusite.pages.dev/academia.html).
+    Dá para colocar no Instagram, na bio e no grupo de barbeiros.
+  • Abas: Cursos · Meus cursos · Palavra · Agendar.
+  • Cada curso tem capa, professor, formato (online, presencial ou os
+    dois), carga horária, certificado, conteúdo por módulos e o lote
+    à venda com o preço.
+  • Aula grátis de amostra: qualquer pessoa assiste antes de comprar.
+    As outras ficam com cadeado até o pagamento.
+  • Inscrição com o mesmo login do app de agendamento (WhatsApp e
+    senha). Paga por Pix (QR na hora + "Já paguei") ou cartão (Asaas).
+  • O aluno assiste, marca "concluída" e vê o progresso. Ao terminar
+    todas as aulas, imprime o certificado.
+  • No app do cliente, a área "Cursos" agora leva para a Academia.
+
+  NO PAINEL · menu Gestão
+  • Academia · equipe: o treinamento da equipe (como já era).
+  • Cursos e alunos:
+      - Professores: o Thiago e os barbeiros parceiros, com foto, bio,
+        Instagram e % de repasse do parceiro. O painel mostra quanto
+        repassar a cada um.
+      - Novo curso → aulas → lotes → Publicar.
+      - Lotes: ex. "1º lote R$ 497, 10 vagas, até dia 10" e depois
+        "2º lote R$ 697". Quando um lote acaba (vagas ou data), o
+        próximo entra sozinho.
+      - Alunos: "Recebi o Pix" libera o curso; "Inscrever no balcão"
+        (Pix, dinheiro, cartão ou cortesia) já lança no Financeiro
+        (categoria Cursos); progresso de cada aluno; cancelar.
+  • Palavra para negócios: uma palavra por dia com Jesus no centro
+    (título, passagem, mensagem, "para hoje" e oração).
+      - Já vem com 14 palavras prontas, escritas pela DuoTech
+        (inspiradas nas passagens, não são cópia de tradução).
+      - O Thiago escreve as dele, com data marcada ou no rodízio.
+      - "Escrever com IA": a IA faz um rascunho pelo tema (confira a
+        passagem na Bíblia antes de publicar).
+      - "Mandar no grupo": manda a palavra do dia no WhatsApp.
+
+  COMO SUBIR OS VÍDEOS DAS AULAS
+  • Recomendado: YouTube como "Não listado" e colar o link na aula.
+    Não pesa no Supabase e roda liso em qualquer celular. Só quem
+    está inscrito vê o link dentro da Academia.
+  • Também dá para "Enviar vídeo" ou PDF direto (até 50 MB). Fica na
+    pasta privada "academia" do Supabase e o aluno inscrito recebe um
+    link que vale 1 hora. Atenção: o plano grátis do Supabase tem 1 GB
+    de arquivos no total, então vídeos grandes devem ir pelo YouTube.
+  • Vimeo e "Outro link" (aula ao vivo, Google Drive) também funcionam.
+
+COMO SUBIR
+  1. SQL: Supabase → SQL Editor → New query → cole o versao-19.sql →
+     Run. Confira o nome do projeto no topo antes.
+  2. Funções (edge-functions.zip), todas com "Verify JWT" DESLIGADO:
+     • "aula" (nova): entrega os vídeos e PDFs enviados. Não precisa
+       de secret novo.
+     • "asaas-webhook": atualizada para confirmar sozinha a inscrição
+       paga no cartão.
+     • "ia": atualizada para escrever a Palavra para negócios.
+     ("asaas" e "avisar" vieram iguais à v18.)
+     Se quiser, eu publico as funções para você: é só pedir.
+  3. Cloudflare Pages → projeto de teste → Upload assets →
+     thiagoprado-teste-v19.zip. Depois de aprovado, o mesmo zip no
+     projeto oficial.
+
+SE DER ERRO
+  • Subiu o app antes do SQL: a Academia e as telas novas mostram erro
+    de carregamento. Rode o SQL e atualize a página.
+  • "Falta criar a pasta academia": rode o SQL de novo (ele cria a
+    pasta privada) ou use link do YouTube.
+  • Vídeo enviado não abre para o aluno: falta publicar a função "aula".
+
+TESTADO NA VERSÃO 19
+  • SQL rodado 2 vezes num banco igual ao do Thiago, sem erros.
+  • Banco: lote que vira o próximo quando acaba, aula grátis aberta e
+    as outras trancadas, Pix informado e confirmado, inscrição no
+    balcão com Financeiro, progresso, certificado, outra barbearia sem
+    acesso aos cursos e alunos.
+  • Navegador (celular 390px): catálogo, página do curso, login,
+    inscrição com Pix, curso liberado, aula, "concluída", Meus cursos
+    e Palavra, sem erros. Painel: cursos, curso com aulas, nova aula,
+    nova palavra, sem erros.
+  NÃO TESTADO: no Supabase de verdade, envio de vídeo para o Storage
+  de verdade, cartão com o Asaas de verdade, celular de verdade.
+
+==================================================
+VERSÃO 18
+
+NOVIDADES DA VERSÃO 18 (foco: maioria dos clientes no plano recorrente)
+  PLANOS E PACOTES (menu Clube Gold → Planos e pacotes)
+  • Meta de assinantes: % dos clientes ativos (vieram nos últimos 60
+    dias) que estão no plano, com a barra até a meta (padrão 80%).
+  • "Quem já devia estar no plano": quem veio 2+ vezes em 60 dias e não
+    assina, com quanto economizaria e mensagem pronta no WhatsApp.
+  • Frequência do plano: Livre, Semanal, Quinzenal ou Mensal. Aparece
+    no app ("1 corte a cada 15 dias"). Muda quando quiser.
+    O pagamento adiantado (bimestral, trimestral, semestral, anual)
+    continua em Cadastros → Planos.
+  • Pacotes pré-pagos: ex. "5 cortes por R$ 200, validade 90 dias".
+    O cliente compra no app (Pix ou cartão) ou você vende no balcão.
+    Na agenda, no horário do cliente, aparece "Usar pacote (restam 3)"
+    e o atendimento já fica pago.
+  • No app, quem vem com frequência e não tem plano vê "No plano X
+    você economizaria R$ Y por mês".
+
+  LOJA (vitrine) · menu Dia a dia → Loja (pedidos)
+  • Aba "Loja" no app com os produtos do Estoque (foto, preço,
+    esgotado). O cliente monta a sacola e escolhe pagar na retirada ou
+    pelo app. Você marca Separado (o cliente recebe aviso) e Retirou
+    (baixa o estoque e lança no Financeiro).
+
+  PAGAR O ATENDIMENTO PELO APP
+  • Em Minha conta → "Pagar pelo app": Pix (QR na hora + "Já paguei")
+    ou cartão/Pix pela página do Asaas (quando o Asaas estiver ligado).
+  • Pix: você confere em Planos e pacotes → Pacotes → "Recebi o Pix".
+    Cartão: confirma sozinho pelo Asaas.
+  • O valor pago entra no Financeiro e o fechamento do atendimento já
+    desconta sozinho (não cobra duas vezes).
+
+  AVISOS NO CELULAR (de graça, sem WhatsApp) · Configurações → Avisos no celular
+  • Cliente: lembrete 1 dia antes (com link para confirmar) e 2 horas
+    antes; vaga aberta; pagamento confirmado; vale e pacote liberados;
+    pedido separado; orçamento de evento.
+  • Equipe: novo agendamento, cliente chegou, desmarcou, Pix para conferir.
+  • O cliente ativa em Minha conta. No iPhone precisa instalar o app na
+    tela de início primeiro (o app explica como).
+
+  CHECK-IN POR QR CODE · Configurações → QR de check-in
+  • Cartaz para imprimir na recepção. O cliente aponta a câmera, o app
+    abre e avisa que ele chegou (painel e celular do barbeiro).
+
+  O QUE COMEÇA LIGADO E DESLIGADO
+  • Desligados até o Thiago decidir: pacotes, loja, pagar pelo app.
+    Ligue em Planos e pacotes → "Ligar no app".
+  • Lembretes 24h e 2h: ligados (só funcionam depois de configurar).
+
+  COMO LIGAR OS AVISOS NO CELULAR (uma vez)
+  1. Painel → Configurações → Avisos no celular → "Gerar chaves".
+     Copie cada chave e cole DIRETO no Supabase (não mande por WhatsApp):
+     Edge Functions → Secrets: VAPID_PUBLICA, VAPID_PRIVADA e
+     VAPID_EMAIL (ex.: mailto:seuemail@gmail.com).
+  2. Publique a função "avisar" (edge-functions.zip) com "Verify JWT"
+     DESLIGADO.
+  3. Para os lembretes saírem sozinhos 24h por dia: Supabase →
+     Database → Extensions → ligue "pg_cron" e "pg_net" e rode o
+     versao-18.sql de novo (ele cria o agendamento a cada 10 minutos).
+     Sem isso, os avisos saem quando o painel estiver aberto.
+  4. No painel, toque em "Ativar neste aparelho" para a equipe.
+
+  CARTÃO (pacote, loja e atendimento)
+  • Usa o mesmo Asaas dos planos. Publique de novo as funções "asaas" e
+    "asaas-webhook" (vieram atualizadas no edge-functions.zip).
+
+  TESTADO NA VERSÃO 18
+  • SQL rodado 2 vezes num banco igual ao do Thiago, sem erros.
+  • Banco: pacote (comprar, Pix, confirmar, usar na agenda, não usa em
+    horário já pago, esgota), loja (estoque, separar, retirar, baixa
+    estoque, Financeiro), pagar atendimento (desconta no fechamento),
+    aviso do Asaas repetido não lança em dobro, taxa do cartão lançada,
+    lembretes 24h/2h, check-in, permissões.
+  • Avisos: a função "avisar" rodou de verdade aqui e entregou 6 avisos
+    criptografados para um celular de teste.
+  • Navegador: Loja, pacotes, pagar pelo app, check-in no celular e as
+    telas novas do painel, sem erros.
+  NÃO TESTADO: em celular de verdade (precisa publicar e configurar as
+  chaves), cartão com o Asaas de verdade, pg_cron no Supabase.
+
+==================================================
+VERSÃO 17
+  ASSISTENTE COM IA (menu Gestão → Assistente)
+  • Relatórios em um toque: Resumo de hoje, Fechamento da semana,
+    Fechamento do mês, Quem chamar de volta, Raio-x do Clube Gold e
+    Desempenho da equipe. Botões Copiar, WhatsApp e Imprimir.
+  • Perguntas livres: "quanto o Wesley faturou este mês?", "quem não
+    vem há 40 dias?", "escreva uma mensagem de Natal".
+  • Só usa os números do sistema e não inventa valores.
+  • Só o administrador usa. Limite de pedidos por dia (padrão 60) para
+    não ter surpresa na conta da IA. Ajuste em "Ajustes do assistente".
+  • Avaliações: botão "Responder com IA" nas notas baixas.
+
+  CONFIRMAÇÃO DE HORÁRIOS (menu Dia a dia → Confirmações)
+  • Hoje / Amanhã / depois de amanhã: cada horário com a mensagem
+    pronta no WhatsApp. O cliente toca no link, vê o horário e toca em
+    "Confirmar presença" ou "Não vou poder ir" (respeita o prazo de
+    cancelamento das Regras). O painel avisa na hora e a vaga abre
+    para a lista de espera.
+  • "Mais pessoal": a IA escreve a mensagem com o jeito da casa.
+  • Funciona sem a IA também (a mensagem padrão já vem pronta).
+
+  MENSAGEM DE DEUS
+  • Quando o cliente agenda, aparece "Uma palavra para você" com uma
+    mensagem de incentivo, conforto ou paz e a passagem bíblica.
+  • Vai junto na mensagem de confirmação e na tela de confirmar.
+  • 24 mensagens escritas pela DuoTech, inspiradas nas passagens
+    (não são cópia de tradução). Dá para trocar no arquivo
+    js/mensagens-deus.js. Liga e desliga em Configurações → Regras da agenda.
+
+  COMO LIGAR A IA (uma vez)
+  1. Crie a conta em console.anthropic.com (a IA é o Claude). Coloque
+     crédito (o valor mínimo aparece lá; cada pedido usa pouco com o
+     modelo rápido) e gere uma chave em "API Keys".
+     NÃO mande a chave por WhatsApp nem cole em arquivo.
+  2. Supabase → Edge Functions → Secrets → adicione:
+        ANTHROPIC_API_KEY   a chave (você cola lá, só lá)
+        IA_MODELO           opcional (padrão: claude-haiku-5-5)
+  3. Publique a função "ia" (pasta supabase/functions/ia, no
+     edge-functions.zip) com "Verify JWT" DESLIGADO.
+     Se quiser, eu publico para você: é só pedir.
+  4. Abra Gestão → Assistente e toque em "Resumo de hoje".
+  Sem a chave, o resto do sistema funciona normal e o Assistente
+  avisa que falta configurar.
+
+  BOM SABER (LGPD)
+  • Para montar a resposta, a IA recebe os números da barbearia e os
+    nomes dos clientes da agenda e dos "sumidos". Não recebe WhatsApp,
+    CPF nem senha. Vale citar isso na política de privacidade do app.
+
+  TESTADO NA VERSÃO 17
+  • SQL rodado 2 vezes num banco igual ao do Thiago, sem erros.
+  • Assistente: relatório e pergunta passando pela função de verdade
+    (com uma IA de mentira aqui), limite do dia contando, outra
+    barbearia e barbeiro sem acesso aos números.
+  • Confirmação: link → confirmar → painel avisa; desmarcar abre a
+    vaga para a lista de espera; prazo de cancelamento respeitado.
+  • Mensagem de Deus ao agendar (com e sem conta) e no link.
+  NÃO TESTADO: com a IA de verdade (falta a chave) e no Supabase real.
+
+==================================================
+VERSÃO 16
+  MENU
+  • Os grupos do menu (Dia a dia, Clube Gold, Gestão, Mordomia,
+    Propósito, Configurações) abrem e fecham tocando no nome.
+    O painel lembra como você deixou e abre sozinho o grupo da tela.
+  • Configurações = Minha empresa: Dados da barbearia, Endereço e
+    horário, Cadastros, Equipe e acessos, Regras da agenda, App do
+    cliente, Meu plano e fatura.
+
+  APP DO CLIENTE
+  • "Cheguei" e "Vou atrasar (5/10/15/20 min)" no horário do dia.
+    O painel avisa na hora com som.
+  • Nível no clube (Prata, Ouro, Black): aparece no topo do app com
+    quantos cortes ele fez e quantos faltam para o próximo nível.
+  • Nota depois do atendimento (1 a 5 estrelas). Nota alta leva para
+    avaliar no Google; nota baixa vai só para o Thiago resolver.
+  • Lista de espera: "Não achou horário? Entrar na lista". Se alguém
+    cancelar naquele dia, o painel avisa com a mensagem pronta.
+  • Horário nobre: os horários mostram o valor a mais (ex.: +R$ 10).
+  • Sinal por Pix: quando a regra pede, o app mostra o Pix logo depois
+    de agendar. O cliente toca em "Já paguei" e o painel confere.
+  • Vale-presente: compra no app (Pix) ou no balcão. O código vai pelo
+    WhatsApp e quem recebe abre o link e vê o cartão do vale.
+  • Noivo e padrinhos: pede orçamento escolhendo pacote, data e
+    quantas pessoas, com estimativa na hora.
+  • Indique um amigo: cada cliente tem um código. Quem indica ganha
+    pontos quando o amigo conclui o primeiro corte.
+
+  PAINEL (telas novas)
+  • Lista de espera · Sinais e faltas · Eventos e noivos (orçamento,
+    confirmar bloqueando a agenda dos barbeiros) · Vale-presente
+    (vender, usar, confirmar Pix) · Níveis e indicação · Avaliações ·
+    Tempo real · Regras da agenda · Meu plano DuoTech.
+  • Tempo real: na agenda apareceu "Começar atendimento". Com ele +
+    "Concluir", o sistema mede quanto cada serviço leva de verdade e
+    sugere ajustar a duração ("Usar 50 min").
+  • Na agenda, o horário mostra se o cliente chegou, se avisou atraso
+    e se o sinal foi pago.
+
+  O QUE COMEÇA LIGADO E DESLIGADO
+  • Ligados: lista de espera, níveis, pedido de nota.
+  • Desligados até o Thiago decidir: sinal, horário nobre, vale-presente,
+    eventos, indique um amigo, corte emergência.
+  • Tudo se liga e se ajusta em Configurações → Regras da agenda e
+    nas próprias telas (Vale-presente, Eventos, Níveis, Avaliações).
+  • Avaliações: cole o link do Google (Perfil da Empresa → Pedir
+    avaliações) para o botão do Google aparecer.
+
+  BOM SABER
+  • Assinante do Clube Gold não paga sinal.
+  • Sinal confirmado entra no Financeiro e é descontado sozinho no
+    fechamento. Se o cliente faltar, o sinal fica com a barbearia.
+  • Vale-presente entra no Financeiro quando é pago. Ao usar o vale,
+    feche a parte paga com ele como "Cortesia" (para não contar duas vezes).
+  • Evento confirmado cria um horário na agenda de cada barbeiro
+    escolhido, com o valor dividido entre eles.
+
+  TESTADO NA VERSÃO 16
+  • SQL rodado 2 vezes num banco igual ao do Thiago, sem erros.
+  • Banco: horário nobre e sinal no agendamento pelo app, lista de
+    espera avisada ao cancelar, indicação dando pontos no 1º corte,
+    nota e Google, chegada e atraso, vale (vender, Pix, usar, saldo,
+    vencimento), evento confirmado bloqueando a agenda, tempo real,
+    avisos do painel, outra barbearia não vê nada.
+  • Navegador: app do cliente no celular (todas as funções novas) e
+    painel no computador e no celular, sem erros.
+  NÃO TESTADO: no Supabase e no Cloudflare de verdade. Na demonstração
+  (sem login) as funções novas não aparecem: precisam do banco.
+
+==================================================
+HISTÓRICO · VERSÃO 15
+THIAGO PRADO BARBEARIA · VERSÃO 15 · fases 2 e 3
+==================================================
+
+O QUE MUDA NO PAINEL
+--------------------
+Telas que mostravam números DE EXEMPLO e agora usam os dados de verdade:
+  • Clube Gold (antes "Planos")  • Financeiro  • Comissões  • Clube de pontos
+
+PEDIDOS DO THIAGO (conversa de 24/11)
+  • Equipe e comissões (antes "Comissões"): tudo o que cada barbeiro
+    fez no período, lado a lado — atendimentos, clientes, faturou,
+    comissão, vales, já pago e o que falta pagar. Períodos prontos:
+    mês, semana, quinzena ou datas escolhidas.
+      - Botões "Pagar" e "Vale" (pode sair do caixa).
+      - Extrato de cada barbeiro: imprimir/salvar em PDF (com linha
+        para assinatura) ou mandar no WhatsApp.
+      - "Resumo da equipe" no WhatsApp.
+  • Lucro real com lucro BRUTO e lucro LÍQUIDO, pró-labore separado,
+    botões "Lançar gasto" e "Gasto fixo" (todo mês), e
+    "Fechamento (PDF)" do mês inteiro com a equipe.
+  • Planos trimestral, semestral e anual: em Cadastros (ou Clube Gold →
+    Planos), escolha a cobrança. O cliente paga o período todo de uma
+    vez; no Asaas, a cobrança automática segue o mesmo período.
+  • Taxa do Asaas por conta da barbearia (o cliente paga o preço do plano).
+
+PAGAMENTO DO PLANO NO CARTÃO (app do cliente)
+  • O cliente escolhe o plano e como pagar: cartão de crédito mensal
+    (cobrado sozinho todo mês), bimestral, trimestral, semestral ou
+    anual (adiantado, com desconto), ou Pix mensal como antes.
+  • O cartão é digitado na página segura do Asaas. O plano é liberado
+    sozinho quando o pagamento cai, e os próximos períodos também.
+  • Preços por período: Cadastros → Planos (ou Clube Gold → Planos),
+    campo "Pagamento adiantado no cartão". O sistema sugere o desconto.
+  • Só aparece no app quando a cobrança automática (Asaas) estiver
+    configurada e ligada em Clube Gold → Ajustes.
+
+AVISO DE AGENDAMENTO NOVO
+  • Quando um cliente marca pelo app, aparece no painel em até 30
+    segundos: cliente, serviço, dia, hora e barbeiro, com um som.
+  • Sininho no topo com os agendamentos novos das últimas 24 horas e
+    opção de avisar mesmo com o painel minimizado.
+  • Barbeiro com login próprio recebe só os agendamentos dele.
+
+ASSINATURAS (Clube Gold, com abas e atalhos no menu lateral)
+  • Visão geral · Assinantes · Em atraso · Aguardando início · De saída ·
+    Em risco · Vencimentos · Recebimentos · Planos · Histórico · Ajustes
+  • Alterar assinatura: trocar de plano, mudar o dia de vencimento e
+    dar valor especial a um cliente (fica registrado no histórico).
+  • Detalhes de cada assinante: pagamentos, visitas e histórico.
+  • Baixar a lista de assinantes em planilha.
+
+FASE 2
+  • Clube Gold completo
+      - Vender plano: no balcão (já entra no caixa), por Pix manual ou
+        com cobrança automática pelo Asaas (Pix Automático ou cartão).
+      - Assinantes com situação de cada um: em dia, atrasado, aguardando,
+        pausado, vai cancelar. Botão de WhatsApp com mensagem pronta.
+      - A receber: Pix para conferir, 1º pagamento e mensalidade atrasada.
+      - Pensando em sair: quem pediu para cancelar, sumiu, usa pouco ou
+        atrasou. Mostra também os motivos de quem saiu.
+      - Pausar (viagem, saúde): os dias parados voltam no vencimento.
+      - Calendário de recebimentos (recebido e a vencer, dia a dia).
+      - Ajustes: dias de tolerância. Passado o prazo, o plano para de
+        valer no fechamento do atendimento (padrão: 3 dias).
+  • Financeiro: entradas e saídas do mês, por dia, por categoria e por
+    forma de pagamento, lançamentos, nova entrada ou saída.
+  • Contas a pagar e receber: com vencimento, repetir por meses
+    (ex.: aluguel), "Paguei"/"Recebi" com opção de passar pelo caixa.
+  • Visão do dia: a agenda de cada barbeiro lado a lado, quem está na
+    cadeira, próximo cliente, faltas, faturado do dia. Atualiza sozinha
+    a cada minuto e tem botão de tela cheia.
+  • Relatórios: este mês, mês passado, 30/90 dias, ano ou datas
+    escolhidas. Faturamento, por barbeiro, serviços, formas de pagamento,
+    produtos, saídas, Clube Gold e dias/horários mais cheios. Botão
+    "Baixar planilha".
+  • Início: "Contas para hoje", "Pensando em sair" e a barra da meta.
+
+FASE 3 (menu "Mordomia")
+  • Meta com propósito: meta do mês, prêmio da equipe e propósito.
+    Quanto falta, quanto precisa por dia, projeção, cada barbeiro
+    somando (sem competição). Modo TV e "Imagem para o grupo".
+  • Lucro real: receita − comissões − taxas − despesas da casa.
+    Retiradas do dono não contam como despesa.
+  • Preço justo: custo de verdade de cada serviço e o preço que paga
+    tudo e deixa o lucro desejado. O custo do material é editável.
+  • Reajuste: escolha a %, veja o impacto por mês antes de aplicar,
+    mensagem pronta para avisar os clientes e histórico de preços.
+  • Frequência: de quanto em quanto tempo cada cliente volta, quem
+    está atrasado, quem sumiu, com mensagem de "sentimos sua falta".
+
+CORTE EMERGÊNCIA (ideia do cliente do Thiago) · menu Dia a dia
+  • Para quem precisa fora do horário: antes de abrir, no almoço,
+    depois de fechar ou em dia fechado.
+  • No app: depois de escolher o serviço aparece "Precisa fora do
+    horário?". O cliente escolhe o dia, a faixa e a hora, vê o valor
+    (serviço + valor a mais) e manda o pedido.
+  • O pedido NÃO vira horário sozinho. Chega no painel com som e
+    sininho. O barbeiro toca em "Aceitar" (pode ajustar a hora) ou
+    "Não dá" (com o motivo). Ao aceitar, entra na agenda com o valor
+    total e tem botão para avisar o cliente no WhatsApp.
+  • O cliente vê a resposta em Minha conta (Aguardando / Aceito / Não deu).
+  • VALORES: o Thiago decide quando quiser em Corte emergência →
+    "Configurar e ligar": valor fixo a mais (R$) ou porcentagem a mais
+    (%), um valor para cada faixa. Faixa em branco = não oferece.
+    Mostra a prévia com o preço do corte. Pode mudar ou desligar a
+    qualquer momento. Começa DESLIGADO.
+  • O valor vale do jeito que estava no momento do pedido.
+  • Barbeiro com login vê os pedidos dele e os "sem preferência".
+
+ACADEMIA (menu Gestão → Academia)
+  • Treinamento da equipe: vídeos, PDFs e textos, por categoria
+    (Propósito, Atendimento, Técnica, Vendas, Gestão ou outra).
+  • Marque "Obrigatório" no que todo barbeiro precisa fazer.
+  • Progresso de cada barbeiro: quanto fez e quantos obrigatórios faltam.
+    O Thiago marca quem concluiu; barbeiro com login marca o dele.
+  • Botão "Começar com o padrão de atendimento": 6 textos prontos
+    (propósito, recepção, conversa antes do corte, finalização,
+    Clube Gold, pós-atendimento). Dá para editar tudo.
+
+  COMO COLOCAR OS VÍDEOS
+  1) YouTube "Não listado" (recomendado, grátis e sem limite)
+     No YouTube: Criar → Enviar vídeo → Visibilidade: "Não listado".
+     Copie o link (Compartilhar) e cole em Academia → Novo conteúdo →
+     "Link do YouTube". O vídeo toca dentro do painel.
+     Não listado = não aparece em buscas, só quem tem o link vê.
+  2) Enviar o arquivo (vídeo curto ou PDF, até 50 MB cada)
+     Academia → Novo conteúdo → "Enviar vídeo" ou "Enviar PDF".
+     Fica guardado numa pasta privada do Supabase: só a equipe vê.
+     O plano grátis do Supabase tem 1 GB no total. Vídeo grande → YouTube.
+  3) Link do Vimeo, Google Drive ou outro site, ou texto escrito.
+
+APP DO CLIENTE
+  • Plano cobrado pelo Asaas: o botão de pagar abre o link seguro do
+    Asaas (Pix ou cartão). Pix manual continua como antes.
+
+
+COMO SUBIR
+----------
+1. SQL — Supabase → SQL Editor → New query
+   CONFIRA NO TOPO QUE O PROJETO É "duotech-barber".
+   a) Se ainda não rodou: cole o versao-14.sql e clique em Run.
+   b) Cole o versao-18.sql e clique em Run (já inclui as versões 15, 16 e 17).
+   Os dois só acrescentam coisas e podem rodar de novo sem problema.
+
+2. Cloudflare — projeto de TESTE (thiagoprado-teste)
+   Suba o thiagoprado-teste-v18.zip. O teste usa o banco de verdade:
+   o que você lançar fica registrado.
+
+   Se aparecer o aviso "Crie a pasta academia": Supabase → Storage →
+   New bucket → nome: academia → deixe PRIVADO (Public desligado) →
+   Save. Depois rode o versao-15.sql de novo.
+
+3. Roteiro de teste
+   Início → Clube Gold (todas as abas) → Vender plano no balcão →
+   Alterar assinatura → Equipe e comissões (extrato em PDF) → Financeiro →
+   Contas (crie uma conta e dê "Paguei") → Visão do dia → Relatórios →
+   Meta (defina a meta, veja Modo TV e Imagem) → Lucro real →
+   Preço justo → Reajuste (só olhe a prévia) → Frequência →
+   Corte emergência (Configurar e ligar com valores de teste, peça
+   pelo app do cliente, aceite no painel e desligue depois) →
+   Academia (Começar com o padrão, cole um link do YouTube, marque
+   quem concluiu, envie um PDF pequeno).
+
+
+COBRANÇA AUTOMÁTICA (ASAAS) — pode ligar depois
+-----------------------------------------------
+O painel funciona sem isso. A opção "Automático" só aparece quando
+estiver tudo configurado. COMECE NO MODO DE TESTE (sandbox).
+
+A. Asaas
+   - Conta do Thiago no Asaas. Para Pix Automático, a conta precisa
+     ser PJ (com CNPJ). Para testar: crie uma conta em sandbox.asaas.com.
+   - Integrações → Chaves de API → gere uma chave. NÃO mande a chave
+     por WhatsApp nem cole em arquivo.
+
+B. Supabase → Edge Functions
+   - Publique as funções "asaas" e "asaas-webhook" (pasta
+     supabase/functions). As duas com "Verify JWT" DESLIGADO.
+     Se quiser, eu publico para você: é só pedir.
+   - Edge Functions → Secrets → adicione:
+       ASAAS_API_KEY        a chave do Asaas (você cola lá, só lá)
+       ASAAS_AMBIENTE       sandbox   (depois: producao)
+       ASAAS_EMPRESA_ID     id da barbearia. Descubra no SQL Editor:
+                            select id from empresas where slug = 'thiagoprado';
+       ASAAS_WEBHOOK_TOKEN  invente um texto longo (30+ letras e números)
+
+C. Asaas → Integrações → Webhooks → novo
+   - URL: https://pdratfjeoickgaoytwox.supabase.co/functions/v1/asaas-webhook
+   - Token de autenticação: o mesmo ASAAS_WEBHOOK_TOKEN
+   - Eventos: cobranças (criada, recebida, confirmada, vencida,
+     estornada, removida) e assinaturas (removida, inativada).
+
+D. Painel → Clube Gold → Ajustes
+   - Deve aparecer "Asaas configurado · modo de teste".
+   - Marque "Oferecer cobrança automática ao vender plano".
+   - Venda um plano de teste, abra o link e pague com os dados de
+     teste do sandbox. Em segundos o plano fica "Em dia" e a
+     mensalidade entra no Financeiro (com a taxa do Asaas como saída).
+
+E. Para valer de verdade: troque a ASAAS_API_KEY pela chave da conta
+   real, mude ASAAS_AMBIENTE para producao e cadastre o webhook na
+   conta real.
+
+Bom saber:
+   - O CPF do cliente vai direto para o Asaas e não fica no painel.
+   - O Asaas não manda e-mail/SMS para o cliente (para não gerar
+     custo): o painel manda o link pelo WhatsApp.
+   - Plano cobrado pelo Asaas não tem "Pausar". Para dar uma pausa,
+     cancele e venda de novo quando o cliente voltar.
+   - No Reajuste, o valor das assinaturas do Asaas é atualizado junto.
+     Em assinatura de cartão, o Asaas pode exigir a "tokenização" ligada.
+
+
+SE DER ERRO
+-----------
+   - "Falta rodar o SQL da versão 15": rode o versao-15.sql (passo 1).
+   - "Abra o caixa antes de receber": abra o caixa (versão 14).
+   - Telas novas aparecem só para o administrador (Thiago). Barbeiro
+     vê a mensagem "Só o administrador da barbearia pode ver isto".
+   - Se subir o app antes do SQL, as telas novas avisam e o resto do
+     sistema continua funcionando.
+   - Os números de Financeiro, Lucro e Relatórios contam a partir da
+     versão 14, quando os atendimentos passaram a entrar no Financeiro.
+
+
+O QUE FOI TESTADO
+-----------------
+   - SQL rodado duas vezes num banco igual ao do Thiago (conferido
+     em 24/11), depois do versao-14.sql. Sem erros.
+   - Testes no banco: venda no balcão, Pix manual, receber, pausar e
+     retomar (devolve os dias), cancelar no fim do mês, desistir de
+     cancelar, tolerância no fechamento do atendimento, contas
+     repetidas, baixa pelo caixa, lançar e apagar, relatórios, meta,
+     lucro, preço justo, reajuste com histórico e frequência.
+   - Segurança: outra barbearia não vê nem altera nada do Thiago;
+     sem login nada funciona; as funções do Asaas só o servidor chama.
+   - As duas Edge Functions rodaram de verdade aqui, com um Asaas de
+     mentira: criar assinatura, link, cancelar, aviso de pagamento
+     (renova o plano, lança mensalidade e taxa), aviso repetido não
+     lança em dobro, token errado é recusado.
+   - Navegador: todas as telas no computador e no celular, sem erros.
+
+   - App do cliente: plano trimestral no cartão (cobrança a cada 3
+     meses criada no Asaas de teste, CPF só vai para o Asaas), pedido
+     repetido devolve o mesmo link, renova 3/6 meses ao pagar.
+   - Aviso de agendamento novo no computador e no celular.
+   - Corte emergência: faixas certas pelo expediente (terça com almoço
+     12h–13h), horário aberto recusado, faixa sem valor recusada, limite
+     de 2 pedidos, aceitar marca na agenda com o valor total, recusar,
+     cliente cancelar, aviso no painel, outra barbearia não vê nada.
+     No navegador: pedido pelo app no celular → aviso no painel →
+     aceitar → cliente vê "Aceito".
+   - Academia: conteúdos iniciais, vídeo do YouTube tocando no painel,
+     link inválido recusado, marcar concluído, progresso por barbeiro,
+     outra barbearia não vê nem marca nada.
+   - Pedidos do Thiago: troca de plano, valor especial, vencimento,
+     plano trimestral (vence 3 meses depois), vale, pagamento, extrato
+     e PDF, lucro bruto e líquido com pró-labore.
+
+PRÓXIMA FASE (dependem de decisão ou de serviço pago)
+   - Partilha (divisão do Clube Gold entre os barbeiros).
+   - IA no WhatsApp que responde, cobra e lembra o cliente de voltar
+     (precisa do WhatsApp oficial e tem custo por mensagem).
+
+NÃO FOI TESTADO
+   - No Supabase e no Cloudflare de verdade.
+   - Envio de vídeo/PDF para a pasta do Supabase (aqui não tem
+     Storage): confira no projeto de teste com um PDF pequeno.
+   - Corte emergência de cliente do Clube Gold: confira no fechamento
+     se o valor a mais foi cobrado.
+   - Com o Asaas de verdade (nem o sandbox): falta a conta e a chave.
+
+VERSÃO 22b: removida a faixa amarela "VERSÃO DE TESTE" (js/config.js). Nenhuma mudança no banco.
+
+VERSÃO 23 · ACADEMIA: MOMENTO COM DEUS, TRILHAS, FAVORITOS
+  O banco (Supabase duotech-barber) JÁ FOI ATUALIZADO em 25/11. Não precisa rodar SQL.
+  Só publique este zip no lugar da versão 22.
+  • Momento com Deus: card no topo da Academia com a Palavra do dia (dos devocionais do banco; se não houver, usa a lista do
+    palavra.js), botão "Li hoje", dias seguidos e quantos da equipe já leram hoje.
+  • Continue de onde parou, Missão do dia (a marcação "fiz hoje" fica só no aparelho de cada pessoa).
+  • Trilhas com progresso e selo ao concluir. No primeiro acesso do administrador aparece o botão "Criar trilhas padrão"
+    (Fé e propósito, Atendimento, Vendas e Clube Gold, Como usar o sistema para barbeiro e para o dono).
+  • Favoritos (estrela) e filtro "★ Favoritos".
+  • Novo tipo de conteúdo: áudio (mp3 ou m4a, até 50 MB). Pasta "academia" do Storage liberada para áudio.
+  • "Quem vê": toda a equipe, só os barbeiros ou só o dono. Conteúdo "só o dono" não entra na conta de progresso da equipe.
+  • Faixa amarela "VERSÃO DE TESTE" removida (js/config.js).
+
+═══ VERSÃO 25 · Bloqueio de horário por barbeiro ═══
+- Banco (já aplicado): bloqueios.barbeiro_id (vazio = barbearia inteira); link de agendamento respeita folga individual.
+- Agenda (visão Dia): botão "Bloquear" e faixas cinza listradas; clique na faixa para liberar.
+- 3 bloqueios do Cashbarber importados (Thiago 30/11 dia todo e 28/11 15h; Everton 25/11 10h).
+- Desfazer importação: delete from bloqueios where motivo='Importado do Cashbarber';
+- Publique no Cloudflare (v24 + v25 estão neste zip).
+
+═══ VERSÃO 26 · Histórico de produção por barbeiro ═══
+- Banco (já aplicado): tabela producao_historica (mês, barbeiro, avulso, assinatura, produtos), com RLS por empresa.
+- Carga: abril a novembro/2026 (nov até 25/11), lida do relatório "Gerar comissões" do Cashbarber.
+- Painel "Equipe e comissões": bloco "Histórico de produção (Cashbarber)" no fim da tela. É produção, não comissão.
+- Desfazer: drop table producao_historica;  (ou delete from producao_historica;)
+
+═══ VERSÃO 27 ═══
+- "Meu plano e fatura" saiu dos menus (lateral e do celular). A tela continua no código; para voltar, é só recolocar os dois links data-nav="meuplano" no index.html.
+
+═══ VERSÃO 28 ═══
+- Lembrete de WhatsApp da agenda agora leva o link "Toque para confirmar" (o cliente confirma pelo app, como na tela Confirmações) e o nome com inicial maiúscula.
+
+═══ VERSÃO 29 ═══
+- Lembrete da agenda leva também a palavra de Deus (segue a opção "mensagem de Deus" dos Ajustes; mesma lógica da tela Confirmações).
+
+═══ VERSÃO 30 · Pacote com tudo (v24 a v29) ═══
+Painel: ritmo da meta (v24) · bloqueio por barbeiro (v25) · histórico de produção por barbeiro (v26)
+        · "Meu plano e fatura" fora do menu (v27) · lembrete da agenda com confirmação (v28) e palavra de Deus (v29).
+Banco (já aplicado, não precisa rodar nada): bloqueios.barbeiro_id, link_horarios/link_agendar novos, producao_historica.
+Função "ia" versão 2 (OpenAI ou Claude): arquivo à parte (index.ts), já publicada.
+Para publicar: suba este zip inteiro no Cloudflare (substitui o anterior).
+AINDA SEU: chaves VAPID (avisos no celular), "Leaked password protection" no Supabase, percentuais de comissão, link do Google.
+
+═══ VERSÃO 31 · Lista de espera completa ═══
+Painel → Lista de espera:
+- "Surgiu um horário": informe dia, hora e barbeiro e toque em "Chamar o próximo" (avisa só o 1º da fila) ou "Avisar todos".
+- Em cada vaga já aberta aparece o botão "Chamar o próximo" (se o 1º não agendou, chama o seguinte).
+- "Colocar na lista": para quem pede no balcão ou pelo WhatsApp (busca o cliente por nome ou WhatsApp).
+- Escolha como o cancelamento pelo app avisa: todos de uma vez, ou só o primeiro da fila.
+- Quando o horário é preenchido, a vaga aparece como "já foi preenchido" e some do botão de chamar.
+Banco (já aplicado): empresa_ajustes.espera_modo, espera_chamar, espera_colocar, espera_buscar_cliente, espera_modo_salvar, espera_painel novo, fn_agend_depois novo.
+O aviso no celular do cliente continua dependendo das chaves VAPID.
+
+═══ VERSÃO 32 · Experiência do noivo ═══
+- No app, ao tocar em "Noivo e padrinhos", o cliente lê primeiro como funciona a experiência (oração, louvor, sem bebida alcoólica, coffee break, agenda reservada) e só depois escolhe o pacote.
+- Painel → Eventos e noivos → aba "Como funciona (texto do app)": você edita esse texto quando quiser.
+- Banco (já aplicado): empresa_ajustes.eventos_texto (com texto inicial), eventos_texto_salvar, eventos_painel e link_regras novos.
+- 3 pacotes de noivos cadastrados (Essencial, Clássico, Premium) e preços de 3, 6 e 12 meses nos planos do Clube Gold.
+
+═══ VERSÃO 33 · Cores da agenda ═══
+Agenda (dia, semana e mês) agora segue o código de cores do Thiago:
+ laranja = plano até R$ 160 · azul = R$ 170 a 250 · roxo = R$ 260 a 350 · preto (Raul Black) = R$ 360 ou mais
+ verde = avulso (sem plano) · rosa = corte infantil · vermelho = faltou · cinza = finalizado (comanda fechada)
+A cor do plano vem do valor mensal do plano ativo do cliente. Há uma legenda no alto da agenda.
+Sem mudança no banco.
+
+═══ VERSÃO 34 · Planos na tela inicial · Senha do financeiro · Agenda como primeira tela ═══
+App do cliente (agendar.html):
+- A primeira tela é "Planos Gold". Em destaque (com a fita "Destaque", nesta ordem): Corte Ilimitado Gold, Corte e Barba Ilimitado Gold e Corte Infantil Gold; os outros ficam abaixo, em "Outros planos". A aba Planos Gold passou a ser a primeira.
+Painel:
+- A primeira tela depois do login é a Agenda.
+- Senha do financeiro (4 a 8 números, só o dono): protege Financeiro, Contas a pagar e receber, Equipe e comissões, Relatórios, Lucro real, Meta, Preço justo, Reajuste e Início.
+  Na 1ª vez, o dono (Thiago) cria a senha. Depois fica liberado 15 min sem uso; recarregar a página tranca de novo.
+  5 erros = 5 minutos de espera. O dono troca a senha na própria janela ("Trocar a senha").
+  A senha é guardada criptografada em tabela fechada (empresa_pin). Esqueceu? A DuoTech limpa: delete from empresa_pin where empresa_id = '...';
+  Para mudar quais telas são protegidas: lista TRAVADAS no início de js/v33-trava.js.
+Banco (já aplicado): empresa_pin, pin_financeiro_status, pin_financeiro_definir, pin_financeiro_verificar.
+IMPORTANTE: a senha tranca as telas do painel. Barbeiro com login próprio continua com as permissões do login dele.
+
+═══ VERSÃO 35 · Passar os assinantes do CashPag para o Asaas ═══
+Painel → Clube Gold → "Passar para o Asaas" (menu lateral, abaixo de "Migrar clientes").
+- Lista os assinantes por vencimento, com 4 passos: falta passar → aguardando o cliente pagar → pago no Asaas → CashPag cancelado.
+- "Criar cobrança": pede o CPF (só se o cliente ainda não existe no Asaas; o CPF não fica guardado no sistema), cria a assinatura com a primeira cobrança no vencimento atual do cliente e gera o link para mandar no WhatsApp. Forma: cartão (padrão), cliente escolhe, ou Pix.
+- "Pelo app": mensagem pronta para o cliente cadastrar o cartão sozinho em Minha conta → Usar cartão (ele digita o próprio CPF).
+- "Cancelei no CashPag": marca que a recorrência antiga foi cancelada (passo manual, fora do sistema). Evita cobrança dupla.
+- Aviso na tela se o Asaas ainda não está ligado ou está em modo de teste (sandbox).
+Banco (já aplicado): planos_cliente_usos.migr_enviado_em e cashpag_cancelado_em, migracao_assinantes, migracao_marcar.
+ANTES DE USAR: ligar a chave do Asaas no Supabase (Secrets: ASAAS_API_KEY, ASAAS_AMBIENTE, ASAAS_EMPRESA_ID, ASAAS_WEBHOOK_TOKEN) e cadastrar o webhook no Asaas. Teste primeiro no sandbox com 3 a 5 clientes.
+
+v35b - Menu: Clube Gold ficou só com "Visão geral" (sem as 8 abas no menu lateral). As abas Assinantes, Em atraso etc. continuam dentro da tela.
+
+v35c - A primeira tela do painel é a Agenda (menu e celular com Agenda primeiro; Início ficou mais abaixo, travado pela senha). Versão dos arquivos subiu para 36 para o navegador atualizar.
+
+v35d - Corrigido erro que deixava o painel em branco (a trava do financeiro dava erro ao abrir qualquer tela).
+
+v36 - Nova tela Cobrança (menu Dia a dia): lista quem venceu, vence hoje, em 3 e em 7 dias. Botão de WhatsApp com mensagem pronta que pede o comprovante e botão "Recebi" que dá baixa no plano, no financeiro e no caixa. Antes de usar, rode no Supabase o arquivo cobranca-v36.sql (já foi rodado pela Claude no banco do Thiago).
+
+v36b - Página de planos do cliente (agendar.html): os 3 planos em destaque (Corte Ilimitado, Corte e Barba Ilimitado, Corte Infantil) ganharam abertura com 3 passos, cartão com "na 2ª visita já se pagou", vantagens sempre visíveis, mini-conta de economia por número de visitas, desconto do plano trimestral/anual no cartão, vagas reais e botão "Entrar na fila" quando esgotar (abre o WhatsApp). Versão dos arquivos subiu para 37.
+
+v36c - Painel do cliente (aba Conta > Meu plano): mostra o plano, o valor que ele realmente paga, o estado (Aprovado, Em análise, Aguardando pagamento, Mensalidade vencida), próxima mensalidade, último pagamento e vantagens. Botão "Fazer upgrade" lista os planos mais caros, com a diferença por mês, e o cliente faz o pedido. O Thiago aprova ou recusa em Cobrança (topo da tela) e o plano troca sozinho. Na página de planos, a frase da economia agora mostra os valores (ex.: 2 cortes avulsos custam R$ 190, no plano R$ 170). SQL já rodado no banco: tabela planos_trocas e funções cliente_meu_plano, cliente_pedir_troca_plano, trocas_pendentes, troca_resolver.
+
+── v36d · CRM ──
+Novo item no menu: CRM (fica logo acima de "Clientes"; os itens Clientes e Campanhas continuam como antes).
+Abas: Hoje (sumidos, planos vencendo, aniversários, novos, tarefas) · Funil · Contatos · Etiquetas.
+Cada pessoa tem uma Ficha (notas, tarefas, etiquetas). O WhatsApp abre com a mensagem pronta.
+Banco: coluna clientes.ultima_visita (228 clientes com a data vinda do relatório "Clientes recompras" do Cashbarber).
+
+CRM restrito: só quem tem perfis.crm = true (ou é DuoTech) vê o menu e acessa os dados. Hoje: só o login DuoTech da Vitoria. Para liberar o Thiago: update perfis set crm=true where email=...
+
+v36f: CRM dentro do painel normal (login do Thiago também libera o menu), mas pede senha própria do CRM (4 a 8 números, primeira vez cria). Fica liberado 15 min; botão Trancar.
+
+v36g: mensagem de cobrança profissional com Pix 16982244363 (Cobrança e CRM).
+
+v36h: pacotes de noivo Exclusive/Premium/Platinum (preço fechado, limite de pessoas), texto de informações da arte.
+
+v36i: mensagens de cobranca/CRM sem emoji (apareciam como ? no WhatsApp do computador).
+
+v36j: planos (so 3 destaques no app; valores e vagas iguais ao Cashbarber; planos personalizados agrupados) + tela Ocupacao da cadeira.
+
+v36k
+- Equipe e comissoes: novo cartao "Calcular o pagamento com a IA" (js/v36-repasse-ia.js). Thiago escreve as regras, a IA faz a conta por barbeiro.
+  Exige a edge function "ia" versao 5 (ja publicada, acao "repasse").
+- App do cliente: botao "Como funciona este plano" nos 3 planos em destaque; textos do plano preenchidos no banco.
+
+v36l
+- Financeiro, Contas, Relatorios e Equipe/comissoes TRANCADOS: so abre para perfil com perfis.financeiro = true (hoje: Thiago Prado).
+  Servidor bloqueia (financeiro_*, contas_listar, relatorio, equipe_painel/lancar/extrato) e o menu some para os outros.
+  Para liberar alguem: update perfis set financeiro = true where id = '<id do perfil>';
+- Recados: conversa interna recepcao <-> administrador (menu "Recados", aviso de nao lidos, urgente).
+- v36m: menu 'Pagamento dos barbeiros (IA)' abre Equipe e comissoes ja no cartao da IA.
+- v36n: 'Fila de espera' (demo com nomes inventados) agora abre a Lista de espera de verdade; menu duplicado removido.
+
+v36o
+- Alerta permanente de renovacoes para trazer ao Asaas (js/v36-alerta-asaas.js): faixa fixa em todas as telas, numero no menu e aviso no Inicio.
+- Dados de demonstracao removidos (lista de clientes de exemplo no agendamento).
+
+═══ v36p · Acessos dos clientes + selo "Confirmou pelo link" + preços ═══
+• Menu novo: "Acessos dos clientes" (recepção e administrador). Mostra quem já entrou no link, quem criou conta e nunca entrou,
+  assinantes que ainda não entraram (botão "Convidar" no WhatsApp) e os agendamentos feitos pelo link, com
+  "Confirmou pelo link", "Aguardando" ou "Desmarcou". O acesso passa a ser contado a partir de agora (login, cadastro e reabrir o app).
+• Agenda: horário que o cliente confirmou pelo link ganha selo verde (bolinha na grade, "confirmou" na lista e no detalhe).
+• Preços: o reajuste de +R$ 5 de 30/11 nos serviços foi desfeito no banco (planos já estavam revertidos).
+• Banco: colunas clientes.primeiro_acesso_em/ultimo_acesso_em/acessos; função acessos_painel(); cliente_entrar, cliente_cadastrar e cliente_painel registram o acesso.
+
+═══ v36q · Aviso na tela de confirmação de horário ═══
+• Além do aviso de agendamento novo pelo link (já existia), agora também aparece o cartão verde "Confirmou o horário pelo link", com som, sininho e aviso do navegador se o painel estiver minimizado. Confere a cada 30 segundos.
+• Banco: agenda_novos() passou a devolver também as confirmações.
+
+═══ v36r · Faixa de alerta do Asaas ═══
+• A faixa vermelha/amarela ficava escondida atrás do menu lateral e cobria a lista. Agora fica ao lado do menu, menor, com botão X para fechar (volta no dia seguinte ou se o número de renovações mudar). O número no menu "Passar para o Asaas" e o aviso no Início continuam.
+
+═══ v36s · Cadastro completo (painel e link) + entrar com e-mail ═══
+• Painel > Clientes > "Novo cliente" e ficha do cliente: nome, WhatsApp, data de aniversário, e-mail, outro telefone, CPF (opcional, para a cobrança do Asaas), Instagram, como conheceu, endereço completo (rua, número, complemento, bairro, cidade, CEP) e anotações.
+• Link de agendamento: "Criar conta" ganhou e-mail e endereço (opcionais); "agendar sem conta" ganhou "Mais dados (opcional)" (aniversário, e-mail, endereço – só preenche o que estiver vazio, nunca sobrescreve outro cliente); em Minha conta > Dados, botão Editar para o cliente completar e-mail, aniversário e endereço.
+• Entrar: o campo agora aceita WhatsApp OU e-mail (Gmail, iCloud ou outro) + a mesma senha. Se dois clientes tiverem o mesmo e-mail, a entrada por e-mail fica bloqueada e vale o WhatsApp.
+• Banco: _endereco_limpo(), cliente_complemento(), cliente_entrar/cliente_painel/link_agendar_rapido atualizados. O endereço fica em clientes.endereco_entrega (o mesmo usado na entrega da loja).
+
+
+VERSÃO 36t/37 · PAINEL DO BARBEIRO + LOGINS (1/12)
+  • Botão "Hoje" da agenda (visão Lista) leva até os horários de hoje.
+  • Painel do barbeiro (entra com o próprio login): Hoje, Minha agenda
+    (com bloqueio de horário/folga), Meus ganhos (comissão, vales, já
+    pago, a receber) e Trocar senha. Ele NÃO vê clientes, caixa,
+    financeiro nem os números dos outros barbeiros (o banco bloqueia).
+  • Thiago cria os logins em "Logins dos barbeiros" (menu, junto de
+    Equipe e acessos): Criar login → copia/manda a mensagem no WhatsApp.
+    Também tem Nova senha, Desativar e Remover. Só quem tem a chave do
+    Financeiro (Thiago) vê essa tela.
+  • O barbeiro marca "Cliente chegou/iniciar" e "Faltou". Fechar o
+    atendimento e lançar o pagamento continua no Caixa (recepção).
+  • ATENÇÃO: a comissão (%) de cada barbeiro está 0% em Cadastros →
+    Equipe. Preencha para os ganhos aparecerem certos.
+  • Rodar no Supabase: barbeiro-v37.sql (já aplicado no banco do Thiago) e
+    publicar a função "barbeiros" (já publicada).
+
+VERSÃO 37b · ENCHER A AGENDA DO WESLEY E DO EVERTON (1/12)
+  • No link de agendamento: cada barbeiro mostra "Próximo: hoje às 15:00"
+    (os mais livres aparecem primeiro). Se o barbeiro escolhido estiver
+    lotado, aparecem a próxima vaga dele e os horários livres dos outros
+    no mesmo dia, com um toque para marcar.
+  • "Sem preferência" agora manda o cliente para o barbeiro com menos
+    horários nos próximos 14 dias (antes era sorteio).
+  • Lista de espera: "Quer mesmo com o Thiago? Avise-me se abrir vaga".
+  • CRM → Campanhas: novo grupo "Horário vago · Wesley e Everton" com
+    mensagem e link de agendamento.
+  • Banco: função link_proximos (nova) e link_agendar atualizada.
+
+v41 · CRM: nova aba "Migração" (planos CashPag/Pix → Asaas)
+- Lista de quem vence primeiro, com origem (CashPag ou Manual/Pix), "Já enviei" o link, "Cancelei no CashPag".
+- SQL já aplicado no banco: coluna plano_anterior e funções crm_migracao / crm_migracao_marcar.
+v41b · Aba Migração: seletor "Forma" (Crédito / Débito / Pix) por cliente. SQL já aplicado (coluna forma_pagamento, função crm_migracao_forma).
+
+v42 · Agenda e IA
+- "Sem preferência" no link: o sistema oferece primeiro Wesley/Everton; o Thiago só entra quando os outros estão ocupados (coluna ultimo_recurso em profissionais; SQL já aplicado). Quando o Everton sair, desative-o em Profissionais e os horários passam ao Wesley.
+- Assistente: nova função ia v6 enxerga os horários livres de cada barbeiro (próximos 7 dias) e tem o botão "Vagas da semana". Já publicada no Supabase.
+
+
+v43 (02/12) · CRM: faixa no topo 'Agendamento online: ABERTO/FECHADO' com botão Reabrir/Fechar o link; na aba Migração, botão 'Já pagou' (escolhe Pix/cartão/dinheiro e registra a mensalidade no financeiro, avançando o vencimento). Banco: função crm_link_agendamento (já aplicada).
+
+
+v44 (02/12) · CRM: nova aba 'Story de vagas' (gera arte 1080x1920 com a logo TP para manhã, tarde e noite; baixar ou compartilhar). Cadastro do cliente no app: caixa 'Já sou assinante de um plano'; o agendamento feito pelo link entra na agenda com a marca [Assinante: plano] ou [Diz ser assinante - conferir o plano]. Banco (já aplicado): tabela profissional_expediente (horário de cada barbeiro), funções link_horarios e ia_horarios_livres respeitando o expediente, colunas clientes.diz_assinante, trigger fn_agend_marca_assinante.
+
+
+v45 (02/12) · Story de vagas em preto e branco.
+
+
+v46 (02/12) · Story de vagas detalha cada barbeiro com os horários dele.
+
+v47 — CAIXA E FECHAMENTO DO DIA (CRM > aba "Caixa e fechamento")
+- Venda no caixa: refrigerante, salgadinho etc. Digita produto, qtd, valor e forma de pagamento. Entra no financeiro (categoria Produtos). Botão X anula a venda.
+- Subir fechamento do Cashbarber: escolha Financeiro, Comandas ou Agenda, cole a tabela copiada do Cashbarber (ou envie .csv), veja a prévia e confirme. Linhas repetidas são ignoradas.
+- Banco já atualizado (tabela caixa_vendas e funções caixa_venda_registrar, caixa_vendas_dia, caixa_venda_anular, fechamento_importar).
+
+v48 — Story com 3 barbeiros: cards mais compactos para nao encostar no rodape (AGENDE PELO LINK).
+
+v49 — REGRAS DOS PLANOS (lidas do Cashbarber)
+- Banco: 30 planos com dias, barbeiros, frequencia, servicos e resumo (planos_cliente.regra_resumo). 6 planos "Seg a Qua" criados (inativos).
+- App do cliente (Meu plano): bloco "Como o seu plano funciona". Ficha do cliente no CRM: resumo do plano.
+- Tabela cashbarber_contratos: copia da lista Contratos ativos (103) para conferir cliente x plano.
+
+v50 · CONFIRMAÇÕES COM CONTROLE (aba Confirmações do painel)
+- Mostra para cada horário: dia anterior enviado/não, 2h antes enviado/não, confirmou, desmarcou, sem resposta.
+- Filtros: Todos, Falta mandar, Mandei sem resposta, Confirmados, Desmarcaram + botão "Mandar para o próximo da fila".
+- Dia anterior: aba Amanhã (ideal ~18h). 2h antes: aba Hoje (destaque para quem está a menos de 3h).
+- Sinal: assinante não paga; sem plano mostra "Sinal R$ X pendente/pago" e botão "Cobrar sinal" (WhatsApp com link ?sinal=).
+- "Oferecer plano": mensagem pronta com a lista de planos e preços; fica marcado como oferecido.
+- Mensagens editáveis na própria aba (Mensagens prontas). SQL já aplicado no Supabase.
+- Subir: index.html, agendar.html, js/v17-ia.js, js/pacote-cliente.js
+
+v51 · SEGURANÇA E PRAZO DO SINAL
+- Sinal não pago em 30 min (reserva pelo app, sem "Já paguei" informado): o horário é liberado sozinho (checagem a cada 5 min) e o cliente recebe um aviso.
+- Quem não tem conta: no máximo 2 horários futuros. Cada cliente só pode ter 1 horário esperando sinal por vez. A barbearia aceita no máximo 8 pedidos esperando sinal ao mesmo tempo.
+- O app mostra "Pague em até 30 min para não perder o horário".
+- Assinante ativo sempre fica com sinal zero.
+- Segurança: funções da equipe fechadas para anônimos; a equipe não lê nem altera o hash da senha dos clientes (ao criar coluna nova em clientes, liberar o acesso do painel a ela).
+- Subir: agendar.html e js/pacote-cliente.js (o resto já está no banco).
+
+v52 · MENSAGENS PRONTAS NO CRM
+- CRM > "Mensagens prontas": dados da secretária (nome, horário, retorno), apresentação, resposta automática (boas-vindas e fora do horário), resposta quando o cliente confirma, e os textos de confirmação/sinal/plano. Copiar e abrir no WhatsApp. Tudo editável e salvo no banco.
+- CRM > Confirmar e painel > Confirmações usam esses textos. Novo botão "Confirmou + responder" / "Responder confirmação".
+- Subir: index.html, js/v36-crm.js, js/v17-ia.js (SQL já aplicado).
+
+v53 · ACESSOS DOS CLIENTES (login + senha provisória)
+- CRM > "Acessos dos clientes": botão "Gerar acessos" cria a senha provisória (8 números) para quem tem WhatsApp válido e ainda não tem conta (533 clientes). Mostra login (WhatsApp) e senha, botão "Mandar acesso" (WhatsApp com mensagem pronta, editável em Mensagens prontas) e status: não enviado, enviado, entrou, criou a senha.
+- Filtros: assinantes, com horário marcado, não enviados, enviados, já entraram. Busca por nome ou WhatsApp. "Nova senha" gera outra provisória para um cliente.
+- App do cliente: ao entrar com a senha provisória, pede para criar a senha definitiva; a provisória some do CRM.
+- Quem não tem WhatsApp válido fica de fora: corrigir o número na ficha.
+- Subir: index.html, agendar.html, js/v36-crm.js, js/cliente.js (SQL já aplicado).
+
+v54 · Mensagem de envio do acesso atualizada em Mensagens prontas (texto completo com login, senha provisória, link e aviso do sinal). Subir: index.html e js/v36-crm.js.
+
+v55 · Botão para esconder/mostrar o menu lateral (canto esquerdo da barra de cima, no computador). A escolha fica guardada no aparelho. Subir: index.html, css/v15.css, js/menu-lateral.js.
+
+v56 · Aba Acessos com filtros combinados: Situação do envio (todos, não enviados, enviados, já entraram) + Quem (todos, com horário marcado, assinantes) + Dia do horário (qualquer, hoje, amanhã, próximos 7 dias) + busca. Cada cliente mostra o próximo horário (dia, hora, serviço e barbeiro) e quando o acesso foi enviado (dia e hora). Painel novo "Com horário marcado". Botão Limpar. Subir: index.html e js/v36-crm.js (SQL já aplicado).
+
+v57 · Mensagens sem emoji (no WhatsApp do computador o emoji aparecia como ? quebrado): acesso, apresentação, saudação, ausência, confirmação, 2h antes, sinal, plano e resposta de confirmou. Listas viram "- item". Nome do cliente sai com inicial maiúscula (diego vira Diego). Login do acesso sem parêntese duplo. Subir: index.html, js/v36-crm.js, js/v17-ia.js.
+
+v58 · CRM > "Remarketing de planos"
+- Clientes para ofertar: lista de quem NÃO tem plano ativo e tem WhatsApp. Filtros: quem (todos sem plano, nunca tiveram plano, ex-assinantes, vieram 2 vezes ou mais), última visita (até 30 dias, 31 a 60, mais de 60, sem visita registrada), com horário marcado, oferta (nunca ofertados, já ofertados) e busca. Botão "Oferecer plano" abre o WhatsApp com a mensagem pronta (automática pelo perfil: com horário, cliente que sumiu ou geral; dá para escolher a mensagem) e marca como ofertado. "Já ofereci" e "Desfazer" ajustam a marcação.
+- Roteiros de conteúdo: 9 roteiros prontos (reel/story/carrossel) com cenas, falas e legenda, usando os nomes e valores dos planos cadastrados. Botão "Copiar roteiro".
+- Mensagens prontas: 3 textos novos de remarketing (geral, sumiu, com horário), editáveis.
+- Subir: index.html e js/v36-crm.js (SQL já aplicado).
+
+v59 · CRM abre sem pedir a senha extra (continua restrito a quem tem a permissão CRM no perfil). Para voltar a pedir a senha: em js/v36-crm.js trocar "const CRM_PEDE_SENHA = false" por "true". Subir: index.html e js/v36-crm.js.
+
+v60 · bio.html (link da bio): Clube Gold TP em destaque, agendar pelo app exclusivo, Loja, Localização, WhatsApp e demais links. Espaço para a playlist do Spotify: colar o link em PLAYLIST_SPOTIFY dentro do bio.html (vazio = não aparece). Subir: bio.html.
+
+v61 (04/12) · Passar para o Asaas
+  • Campo "Pesquisar cliente" no topo da tela (nome ou WhatsApp) e botão "Nova cobrança":
+    acha qualquer assinante e cria a cobrança, ou abre "Vender plano" para cliente novo.
+  • Sem SQL novo. Só trocar o arquivo js/v35-migracao-asaas.js e o index.html (?v=41).
+
+v62 (04/12) · App do cliente: "Pix ou cartão · você escolhe na hora"
+  • Ao assinar um plano, o cliente ganha a opção de escolher Pix ou cartão na página segura do Asaas
+    (cobrança mensal; no Pix ele paga todo mês). Pede o CPF.
+  • Troque js/cliente.js e agendar.html (?v=29). A função "asaas" do Supabase já foi atualizada (versão 11).
+
+
+v63 (05/12/2026)
+- CRM sumia do menu quando o login era feito depois de abrir a página (ou a sessão demorava). Agora o painel confere de novo a cada 8 segundos e ao voltar para a aba, até liberar.
+
+v64 (05/12/2026)
+- Agenda (visão Dia): arrastar o cliente para outro barbeiro ou outro horário. No computador: clique, segure e arraste. No celular: segure meio segundo e arraste. Encaixa de 10 em 10 min, avisa se bater com outro cliente ou bloqueio e pede confirmação. Não arrasta atendimento finalizado ou falta.
+- Inclui a correção do CRM (v63).
+
+v65 (05/12/2026)
+- Novo: "Pote dos assinantes" (menu Equipe). Igual ao CashBarber: X% do que os assinantes pagaram vira o pote (padrão 50%), dividido pelas fichas de cada barbeiro (corte 60, barba a vapor 30; os outros serviços você define em Configurar). Comissão diferenciada (Thiago 50+50) e adicional de liderança (Thiago +50%, Wesley +40%) já vêm iguais ao CashBarber e dá para mudar.
+- Protegido pela senha do Financeiro.
+- ANTES de usar: colar pote-v65.sql no Supabase > SQL Editor > Run.
+- Inclui v62, v63 e v64.
+
+v66 (05/12/2026)
+- Painel do barbeiro > Meus ganhos: novo quadro "Pote dos assinantes" com as fichas dele, a parte dele (%) e, com o mês fechado, o valor a receber. Mês em andamento mostra só fichas (igual ao CashBarber). Ele vê só a parte dele.
+- Banco já atualizado (função pote_meu). Inclui v62 a v65.
+
+v67 (05/12/2026)
+- Menu lateral: campo "Pesquisar no menu" (também no Mais do celular). Digite parte do nome; Enter abre o primeiro. Atalho: Ctrl+K ou /.
+- Agenda: botão "Horários livres". Na visão Dia mostra os intervalos livres de cada barbeiro (toque para marcar ali). Em Semana, Lista e Mês mostra um quadro dia x barbeiro com as horas livres. Usa expediente, agendamentos e bloqueios; só de hoje em diante.
+- Pote dos assinantes agora fica escondido para quem não é administrador (igual ao Financeiro). Correção: menus do Financeiro sumiam se o login fosse feito depois de abrir a página.
+- Banco já atualizado (função agenda_livres). Inclui v62 a v66.
+
+v68 (05/12/2026)
+- Acessos dos clientes: agora lista TODOS os 585 clientes cadastrados. A busca por nome ou WhatsApp procura em todos (sem acento), em qualquer aba. Aba "Todos os clientes (A-Z)" em ordem alfabética, com "Mostrar mais". Convite pelo WhatsApp para quem nunca entrou.
+- Banco já atualizado. Inclui v62 a v67.
+
+v69 (06/12/2026)
+- Novo agendamento: dia já vem no dia aberto na agenda + botão Hoje; serviços extras (vários); como vai pagar (Pix, dinheiro, crédito, débito, plano, troca de serviço com detalhe); aviso quando o cliente não é assinante, com os planos explicados para o balcão oferecer; aviso de plano vencido.
+- Ficha do horário: Serviço extra (soma valor e tempo) e Terminou antes (libera o resto do horário e oferece encaixar outro cliente).
+- Fechar atendimento: troca de serviço (vai para a ficha do cliente no CRM) e extras pagos à parte quando o serviço principal é do plano.
+- Regra: plano pago à mão é pago na ENTRADA do período (venceu, só usa depois de pagar). Cartão (Asaas) mantém a tolerância.
+- Acessos dos clientes: Nova senha para qualquer cliente (gerada ou digitada) com envio no WhatsApp; abas Plano vencido e Vence em 7 dias com botão Cobrar.
+- CRM > Acessos: filtros Plano vencido e Vence em 7 dias.
+- Logins dos barbeiros: corrigido o erro "Entre no painel primeiro".
+- Tela inteira no PC e campos de formulário com visual novo.
+- RODAR agenda-v69.sql no Supabase. Inclui v62 a v68.

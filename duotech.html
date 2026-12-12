@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel DuoTech · Barbearias</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="img/duotech-icone.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+:root{--ouro:#c9a84c;--ouro-esc:#a8862f;--preto:#141414;--lat:#111;--fundo:#f6f3ee;--card:#fff;--linha:#ece6dc;--texto:#1d1a16;--suave:#7d766c;--erro:#c0392b;--ok:#2e7d4a;--aviso:#b7791f;--verde-wa:#25d366}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.5 "Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit}
+.layout{min-height:100vh}
+.lado{background:linear-gradient(180deg,#1b1b1b,#0d0d0d);color:#eee;padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:fixed;left:0;top:0;bottom:0;width:240px;height:100vh;height:100dvh;overflow-y:auto;z-index:15;transition:transform .2s}
+.marca{display:flex;gap:10px;align-items:center;padding:4px 6px 18px}
+.marca .ic{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#e2c36d,#a8862f);display:grid;place-items:center;color:#111;font-weight:800;font-size:1.3rem}
+.marca b{display:block;font-size:1.05rem}.marca small{color:#b9b2a5;font-size:.78rem}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#ddd;background:none;border:0;text-align:left;cursor:pointer;width:100%;font-size:.95rem}
+.nav:hover{background:#ffffff10}.nav.on{background:#ffffff18;color:#fff;box-shadow:inset 3px 0 0 var(--ouro)}
+.nav i{font-size:1.05rem;width:20px;text-align:center;color:var(--ouro)}
+.nav .qt{margin-left:auto;background:#d64545;color:#fff;border-radius:999px;font-size:.72rem;padding:1px 7px;font-weight:700}
+.lado .rot{font-size:.7rem;letter-spacing:.08em;color:#8d877c;margin:16px 12px 4px}
+.lado .ver{margin-top:auto;font-size:.75rem;color:#8d877c;padding:0 12px}
+.main{padding:18px 26px 60px;min-width:0;margin-left:240px;transition:margin .2s}
+.layout.fechado .lado{transform:translateX(-100%)}.layout.fechado .main{margin-left:0}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.cab .tit{display:flex;align-items:center;gap:12px}
+.cab small{color:var(--suave);display:block;font-size:.8rem}.cab h1{margin:0;font-size:1.35rem}
+.bmenu{width:40px;height:40px;border-radius:10px;border:1px solid var(--linha);background:var(--card);cursor:pointer;display:grid;place-items:center}
+.bnovo{background:linear-gradient(135deg,#d9b75c,#a8862f);color:#111;border:0;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;box-shadow:0 6px 16px #a8862f40;display:inline-flex;gap:8px;align-items:center;text-decoration:none}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--preto);color:var(--ouro);display:grid;place-items:center;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 3px #0000000d}
+.kpi .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.1rem;margin-bottom:12px}
+.kpi b{font-size:1.6rem;display:block;line-height:1.1}.kpi small{color:var(--suave)}
+.ic.v{background:#e6f3ea;color:var(--ok)}.ic.a{background:#f3ead6;color:var(--aviso)}.ic.r{background:#f7e3e1;color:var(--erro)}.ic.o{background:#f5edd6;color:var(--ouro-esc)}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.busca{flex:1 1 280px;max-width:360px;position:relative}
+.busca input{width:100%;padding:12px 14px 12px 40px;border-radius:14px;border:0;background:#ece6dc;font:inherit;color:var(--texto)}
+.busca i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--suave)}
+.chip{border:1px solid var(--linha);background:var(--card);color:var(--texto);border-radius:999px;padding:8px 14px;font-size:.88rem;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip.on{background:var(--preto);color:#fff;border-color:var(--preto);font-weight:600}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.barb{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 3px #0000000d;display:flex;flex-direction:column;gap:8px}
+.barb .top{display:flex;gap:12px;align-items:flex-start}
+.logo{width:46px;height:46px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--preto);overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain}
+.barb h3{margin:0;font-size:1.02rem;line-height:1.25}.barb .slug{color:var(--suave);font-size:.83rem}
+.selo{margin-left:auto;font-size:.76rem;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.selo.ativa{background:#e6f3ea;color:var(--ok)}.selo.teste{background:#e6eef9;color:#2f5ea8}.selo.atrasada,.selo.vencido{background:#fbf0dc;color:var(--aviso)}.selo.bloqueada,.selo.cancelada{background:#f7e3e1;color:var(--erro)}
+.info{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--suave);font-size:.86rem}
+.info i{margin-right:3px}
+.alerta{color:#b0304a;font-weight:600;font-size:.86rem}
+.botoes{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:12px;border:0;background:#f3eee6;color:var(--texto);font-size:.9rem;cursor:pointer;text-decoration:none;flex:1}
+.bt.ouro{background:linear-gradient(135deg,#d9b75c,#a8862f);color:#111;font-weight:600}.bt.preto{background:var(--preto);color:#fff;font-weight:600}
+.bt.wa{background:var(--verde-wa);color:#fff;font-weight:600;flex:0 0 auto;min-width:46px}.bt.wa.largo{flex:1}
+.bt.verde{background:var(--ok);color:#fff}.bt.linha{background:transparent;border:1px solid var(--linha)}
+.bt:disabled{opacity:.5}
+.box{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 3px #0000000d;margin-bottom:14px}
+.box h2{margin:0 0 6px;font-size:1.1rem}.box p{color:var(--suave);margin:0 0 10px;font-size:.9rem}
+.linha2{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--linha)}
+.linha2:first-of-type{border-top:0}.linha2 .tx{flex:1;min-width:0}.linha2 small{color:var(--suave);display:block}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--linha);text-align:left;font-size:.9rem}th{color:var(--suave);font-weight:600}
+td input,.campo{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--linha);background:#fbf9f5;color:var(--texto);font:inherit}
+.login{max-width:380px;margin:12vh auto;background:var(--card);border-radius:18px;padding:24px;box-shadow:0 10px 30px #0000001a}
+.login label,.modal label{display:block;font-size:.86rem;color:var(--suave);margin:12px 0 5px}
+.login input,.modal input,.modal select,.modal textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--linha);background:#fbf9f5;color:var(--texto);font:inherit}
+.erro{color:var(--erro);font-size:.9rem;min-height:1.2em;margin-top:10px}
+.fundo{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.fundo.on{display:flex}
+.modal{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 6px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rapidas{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--preto);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;display:none}
+.vazio{color:var(--suave);text-align:center;padding:30px;border:1px dashed #d8cfc0;border-radius:18px;grid-column:1/-1}
+.cortina{display:none}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.lado{width:250px;transform:translateX(-100%)}.main{margin-left:0}
+  .lado.aberto{transform:none}.cortina.on{display:block;position:fixed;inset:0;background:#0006;z-index:14}.main{padding:14px 14px 60px}.bnovo span{display:none}}
+@media(max-width:480px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:14px}.kpi b{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="fundo" id="fundo"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js?v=76"></script>
+<script>
+/* ═══════════════════════════════════════════════
+   DuoTech Barber · duotech.html (v81)
+   Painel da DuoTech, dona do SaaS: todas as barbearias, teste, pagamentos,
+   planos. Só abre com a conta "super" (a conta DuoTech). Tudo passa pelas
+   funções super_* do banco, que conferem a conta de novo.
+═══════════════════════════════════════════════ */
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const moeda = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const dataBR = d => d ? new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+const dias = (d, hoje) => d ? Math.round((new Date(String(d).slice(0, 10) + 'T12:00:00') - new Date(hoje + 'T12:00:00')) / 864e5) : null;
+const BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
+let sb = null, D = null, FILTRO = 'todas', BUSCA = '', TELA = 'barbearias', MENU_FECHADO = false;
+const lerPix = () => { try { return localStorage.getItem('duotech-pix') || ''; } catch (_) { return ''; } };
+const gravarPix = v => { try { localStorage.setItem('duotech-pix', v); } catch (_) {} };
+
+function toast(t){ const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3500); }
+function carregarSDK(){ return new Promise((ok, falha) => { if (window.supabase) return ok(); const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = ok; s.onerror = () => falha(new Error('Sem internet.')); document.head.appendChild(s); }); }
+async function cliente(){ if (sb) return sb; await carregarSDK();
+  sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'duotech-super' } }); return sb; }
+async function rpc(fn, args){ const c = await cliente(); const { data, error } = await c.rpc(fn, args || {}); if (error) throw error; if (data && data.erro) throw new Error(data.erro); return data; }
+
+/* ── login ── */
+function telaLogin(msg){
+  $('#app').innerHTML = `<form class="login" id="fLogin"><div style="display:flex;gap:8px;align-items:center"><div class="marca" style="padding:0"><div class="ic">D</div><div><b>DuoTech Barber</b><small style="color:var(--suave)">Painel da plataforma</small></div></div></div>
+    <p style="color:var(--suave);font-size:.9rem;margin:6px 0 0">Entre com a conta da DuoTech.</p>
+    <label for="lE">E-mail</label><input id="lE" type="email" autocomplete="username" required>
+    <label for="lS">Senha</label><input id="lS" type="password" autocomplete="current-password" required>
+    <div class="erro" id="lErro">${esc(msg || '')}</div>
+    <button class="bt ouro" style="width:100%;margin-top:8px;padding:13px" type="submit">Entrar</button></form>`;
+  $('#fLogin').onsubmit = async ev => {
+    ev.preventDefault(); const c = await cliente();
+    const { error } = await c.auth.signInWithPassword({ email: $('#lE').value.trim(), password: $('#lS').value });
+    if (error) { $('#lErro').textContent = /Invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message; return; }
+    carregar();
+  };
+}
+async function sair(){ const c = await cliente(); await c.auth.signOut(); telaLogin(); }
+
+/* ── dados ── */
+async function carregar(){
+  const c = await cliente(); const { data: s } = await c.auth.getSession();
+  if (!s || !s.session) return telaLogin();
+  try { D = await rpc('super_painel'); } catch (e) { await c.auth.signOut(); return telaLogin(/DuoTech/.test(e.message) ? 'Esta conta não é a da DuoTech.' : e.message); }
+  desenhar();
+}
+const plano = id => (D.planos || []).find(p => p.id === id) || {};
+const mens = b => b.mensalidade != null ? Number(b.mensalidade) : Number(plano(b.plano_id).preco || 0);
+function estado(b){
+  if (['bloqueada', 'cancelada'].includes(b.situacao)) return [b.situacao, b.situacao === 'bloqueada' ? 'Pausada' : 'Cancelada'];
+  if (b.situacao === 'teste') { const d = dias(b.teste_ate, D.hoje); return d < 0 ? ['vencido', `Teste acabou ${dataBR(b.teste_ate)}`] : ['teste', `Teste · ${d === 0 ? 'acaba hoje' : 'faltam ' + d + ' dia' + (d === 1 ? '' : 's')}`]; }
+  if (b.atrasada || b.situacao === 'atrasada') return ['atrasada', `Atrasada · venceu ${dataBR(b.pago_ate || b.teste_ate)}`];
+  return ['ativa', `Ativa · pago até ${dataBR(b.pago_ate)}`];
+}
+
+/* ── situação de cada barbearia ── */
+function linhaPrazo(b){
+  const [cls] = estado(b);
+  if (cls === 'teste') { const d = dias(b.teste_ate, D.hoje); return `<i class="bi bi-hourglass-split"></i>Teste ${d === 0 ? 'acaba hoje' : 'até ' + dataBR(b.teste_ate)}`; }
+  if (cls === 'vencido') { const d = -dias(b.teste_ate, D.hoje); return `<i class="bi bi-calendar-x"></i>Teste acabou há ${d} dia(s)`; }
+  if (cls === 'atrasada') { const d = -dias(b.pago_ate || b.teste_ate, D.hoje); return `<i class="bi bi-calendar-x"></i>Venceu há ${d} dia(s)`; }
+  if (cls === 'ativa') return `<i class="bi bi-calendar-check"></i>Pago até ${dataBR(b.pago_ate)}`;
+  return `<i class="bi bi-pause-circle"></i>${b.situacao === 'cancelada' ? 'Cancelada' : 'Pausada'}`;
+}
+const SELO = { ativa: 'Pagando', teste: 'Em teste', vencido: 'Teste acabou', atrasada: 'Atrasada', bloqueada: 'Pausada', cancelada: 'Cancelada' };
+function renovar(b){
+  const [cls] = estado(b);
+  if (cls === 'vencido' || cls === 'atrasada') return true;
+  if (cls === 'teste') return dias(b.teste_ate, D.hoje) <= 3;
+  if (cls === 'ativa') return b.pago_ate && dias(b.pago_ate, D.hoje) <= 5;
+  return false;
+}
+function problemas(b){
+  const [cls] = estado(b), p = [], idade = -dias(String(b.criado_em).slice(0, 10), D.hoje);
+  if (cls === 'atrasada') p.push(['r', `Mensalidade atrasada (${moeda(mens(b))})`]);
+  if (cls === 'vencido') p.push(['r', 'Teste grátis acabou e ainda não pagou']);
+  if (cls === 'teste' && dias(b.teste_ate, D.hoje) <= 3) p.push(['a', `Teste acaba ${dias(b.teste_ate, D.hoje) === 0 ? 'hoje' : 'em ' + dias(b.teste_ate, D.hoje) + ' dia(s)'}: hora de vender`]);
+  if (!['bloqueada', 'cancelada'].includes(b.situacao)) {
+    if (idade >= 3 && !b.ultimo_agend) p.push(['a', 'Ainda não fez nenhum agendamento']);
+    else if (b.ultimo_agend && -dias(String(b.ultimo_agend).slice(0, 10), D.hoje) >= 7) p.push(['a', `Sem agendamento novo há ${-dias(String(b.ultimo_agend).slice(0, 10), D.hoje)} dias`]);
+    if (idade >= 3 && !Number(b.clientes)) p.push(['a', 'Nenhum cliente cadastrado']);
+    if (!b.logo) p.push(['o', 'Sem logo']);
+  }
+  return p;
+}
+function msgWa(b, tipo){
+  const nome = String((b.dono && b.dono.nome) || '').split(' ')[0] || 'tudo bem';
+  const pix = lerPix(), p = plano(b.plano_id), valor = moeda(mens(b));
+  const pg = pix ? `\n\nPode pagar no Pix: ${pix}\nDepois é só me mandar o comprovante por aqui.` : '';
+  if (tipo === 'renovar') {
+    const [cls] = estado(b);
+    if (cls === 'teste' || cls === 'vencido')
+      return `Oi, ${nome}! Aqui é a Vitoria, da DuoTech. ${cls === 'vencido' ? 'O teste grátis' : 'Seu teste grátis'} do sistema da ${b.nome} ${cls === 'vencido' ? 'acabou' : 'está acabando'}.\n\nPara continuar com a agenda, o app dos clientes e tudo que vocês já configuraram, o plano ${p.nome || 'Start'} fica ${valor} por mês.${pg}`;
+    return `Oi, ${nome}! Aqui é a Vitoria, da DuoTech. A mensalidade do sistema da ${b.nome} (${valor}) ${cls === 'atrasada' ? 'venceu dia ' + dataBR(b.pago_ate) : 'vence dia ' + dataBR(b.pago_ate)}.${pg}`;
+  }
+  return `Oi, ${nome}! Aqui é a Vitoria, da DuoTech. Tudo certo com o sistema da ${b.nome}?`;
+}
+const linkWa = (b, tipo) => b.whatsapp ? `https://wa.me/${(() => { const d = String(b.whatsapp).replace(/\D/g, ''); return d.length <= 11 ? '55' + d : d; })()}?text=${encodeURIComponent(msgWa(b, tipo))}` : '';
+const foneBR = w => { const d = String(w || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d; };
+const logoHtml = b => b.logo_url ? `<div class="logo" style="background:${esc(b.cor || '#141414')}"><img src="${esc(b.logo_url)}" alt=""></div>` : `<div class="logo" style="background:${esc(b.cor || '#141414')}">${esc(String(b.nome || '?').trim().charAt(0).toUpperCase())}</div>`;
+
+/* ── tela ── */
+function desenhar(){
+  const L = D.barbearias || [];
+  const por = k => L.filter(b => estado(b)[0] === k);
+  const ativas = por('ativa'), testes = por('teste'), atras = por('atrasada').concat(por('vencido')), paradas = L.filter(b => ['bloqueada', 'cancelada'].includes(b.situacao));
+  const mrr = por('ativa').concat(por('atrasada')).reduce((s, b) => s + mens(b), 0);
+  const saude = L.filter(b => problemas(b).some(p => p[0] !== 'o'));
+  const NAV = [['barbearias', 'bi-shop', 'Barbearias'], ['nova', 'bi-plus-circle', 'Nova barbearia'], ['saude', 'bi-heart-pulse', 'Saúde das barbearias', saude.length], ['pagamentos', 'bi-cash-coin', 'Pagamentos'], ['planos', 'bi-qr-code', 'Meu Pix e planos']];
+  const TIT = { barbearias: 'Barbearias', saude: 'Saúde das barbearias', pagamentos: 'Pagamentos', planos: 'Meu Pix e planos' };
+  let corpo = '';
+  if (TELA === 'barbearias') {
+    const FILT = [['todas', 'Todas'], ['teste', 'Em teste'], ['ativa', 'Pagando'], ['renovar', '<i class="bi bi-alarm"></i> Renovar'], ['atrasada', 'Atrasadas'], ['parada', 'Pausadas']];
+    const q = BUSCA.toLowerCase();
+    const lista = L.filter(b => {
+      const c = estado(b)[0];
+      const ok = FILTRO === 'todas' || (FILTRO === 'parada' ? ['bloqueada', 'cancelada'].includes(c) : FILTRO === 'renovar' ? renovar(b) : FILTRO === 'atrasada' ? ['atrasada', 'vencido'].includes(c) : c === FILTRO);
+      return ok && (!q || [b.nome, b.slug, b.cidade, b.dono && b.dono.nome, b.dono && b.dono.email, b.email].join(' ').toLowerCase().includes(q));
+    });
+    corpo = `<div class="kpis">
+      <div class="kpi"><div class="ic v"><i class="bi bi-patch-check"></i></div><b>${ativas.length}</b><small>Barbearias pagando</small></div>
+      <div class="kpi"><div class="ic a"><i class="bi bi-hourglass-split"></i></div><b>${testes.length}</b><small>Em teste grátis</small></div>
+      <div class="kpi"><div class="ic r"><i class="bi bi-exclamation-triangle"></i></div><b>${atras.length + paradas.length}</b><small>Atrasadas / pausadas</small></div>
+      <div class="kpi"><div class="ic o"><i class="bi bi-graph-up-arrow"></i></div><b>${moeda(mrr)}</b><small>Receita por mês</small></div></div>
+    <div class="barra"><label class="busca"><i class="bi bi-search"></i><input id="busca" placeholder="Buscar barbearia, cidade ou e-mail" value="${esc(BUSCA)}" aria-label="Buscar"></label>
+      ${FILT.map(([k, t]) => `<button class="chip ${FILTRO === k ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>
+    <div class="grade">${lista.map(cartao).join('') || '<div class="vazio">Nenhuma barbearia aqui.</div>'}</div>`;
+  } else if (TELA === 'saude') {
+    const itens = L.map(b => [b, problemas(b)]).filter(([, p]) => p.length).sort((x, y) => y[1].filter(p => p[0] === 'r').length - x[1].filter(p => p[0] === 'r').length);
+    corpo = `<div class="box"><h2>O que precisa de atenção</h2><p>Barbearias atrasadas, testes acabando e quem parou de usar o sistema. Um contato agora evita um cancelamento depois.</p>
+      ${itens.map(([b, p]) => `<div class="linha2">${logoHtml(b)}<div class="tx"><b>${esc(b.nome)}</b>${p.map(([c, t]) => `<small style="color:${c === 'r' ? 'var(--erro)' : c === 'a' ? 'var(--aviso)' : 'var(--suave)'}"><i class="bi bi-dot"></i>${esc(t)}</small>`).join('')}</div>
+        ${b.whatsapp ? `<a class="bt wa" href="${linkWa(b, renovar(b) ? 'renovar' : 'oi')}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>` : ''}</div>`).join('') || '<div class="vazio">Tudo certo com todas as barbearias.</div>'}</div>`;
+  } else if (TELA === 'pagamentos') {
+    const pag = L.filter(b => !['bloqueada', 'cancelada'].includes(b.situacao)).map(b => [b, b.situacao === 'teste' ? b.teste_ate : (b.pago_ate || b.teste_ate)]).sort((x, y) => String(x[1]).localeCompare(String(y[1])));
+    const previsto = pag.reduce((s, [b]) => s + mens(b), 0);
+    corpo = `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div class="kpi"><div class="ic o"><i class="bi bi-wallet2"></i></div><b>${moeda(previsto)}</b><small>Previsto por mês (todas ativas e em teste)</small></div>
+      <div class="kpi"><div class="ic r"><i class="bi bi-exclamation-circle"></i></div><b>${moeda(atras.reduce((s, b) => s + mens(b), 0))}</b><small>A receber (atrasadas e teste acabado)</small></div></div>
+      <div class="box"><h2>Próximos vencimentos</h2><p>Em ordem de data. Quando a barbearia pagar, toque em Recebi.</p>
+      ${pag.map(([b, v]) => `<div class="linha2">${logoHtml(b)}<div class="tx"><b>${esc(b.nome)}</b><small>${linhaPrazo(b)} · ${esc(plano(b.plano_id).nome || '')} · ${moeda(mens(b))}/mês</small></div>
+        <span class="selo ${estado(b)[0]}">${SELO[estado(b)[0]]}</span>
+        <button class="bt verde" style="flex:0 0 auto" data-acao="pagou" data-id="${b.id}"><i class="bi bi-check2"></i> Recebi</button>
+        ${b.whatsapp ? `<a class="bt wa" href="${linkWa(b, 'renovar')}" target="_blank" rel="noopener" aria-label="Cobrar no WhatsApp"><i class="bi bi-whatsapp"></i></a>` : ''}</div>`).join('') || '<div class="vazio">Nenhuma barbearia ainda.</div>'}</div>`;
+  } else if (TELA === 'planos') {
+    corpo = `<div class="box"><h2>Meu Pix</h2><p>Vai junto nas mensagens de cobrança e de renovação.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="campo" id="pixC" style="flex:1 1 240px" placeholder="Sua chave Pix (telefone, CNPJ, e-mail…)" value="${esc(lerPix())}"><button class="bt ouro" style="flex:0 0 auto" id="pixOk">Salvar</button></div></div>
+    <div class="box"><h2>Planos da DuoTech Barber</h2><p>Barbearias novas entram no plano Start. A mensalidade de cada barbearia pode ser diferente (botão Editar no cartão dela).</p>
+      <div style="overflow:auto"><table><thead><tr><th>Plano</th><th>Mensal (R$)</th><th>Anual (R$)</th><th></th></tr></thead><tbody>
+      ${(D.planos || []).map(p => `<tr><td><input id="pn_${p.id}" value="${esc(p.nome)}" aria-label="Nome do plano"></td><td><input id="pm_${p.id}" inputmode="decimal" value="${String(p.preco).replace('.', ',')}" aria-label="Preço mensal"></td>
+        <td><input id="pa_${p.id}" inputmode="decimal" value="${String(p.preco_anual || '').replace('.', ',')}" aria-label="Preço anual"></td><td><button class="bt preto" data-plano="${p.id}">Salvar</button></td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="box"><h2>Link de cadastro</h2><p>Mande para a barbearia que quer testar 7 dias grátis.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="campo" readonly style="flex:1 1 240px" value="${esc(BASE)}cadastro.html" aria-label="Link de cadastro"><button class="bt preto" style="flex:0 0 auto" id="copiar"><i class="bi bi-copy"></i> Copiar</button></div></div>`;
+  }
+  $('#app').innerHTML = `<div class="layout ${MENU_FECHADO ? 'fechado' : ''}"><aside class="lado" id="lado">
+      <div class="marca"><div class="ic">D</div><div><b>DuoTech Barber</b><small>Painel da plataforma</small></div></div>
+      ${NAV.map(([k, ic, t, qt]) => `<button class="nav ${TELA === k ? 'on' : ''}" data-tela="${k}"><i class="bi ${ic}"></i>${t}${qt ? `<span class="qt">${qt}</span>` : ''}</button>`).join('')}
+      <div class="rot">CONTA</div>
+      <button class="nav" id="bAtual"><i class="bi bi-arrow-repeat"></i>Atualizar</button>
+      <button class="nav" id="bSair"><i class="bi bi-box-arrow-left"></i>Sair</button>
+      <div class="ver">DuoTech Sistemas · v81</div></aside>
+    <div class="cortina" id="cortina"></div>
+    <main class="main"><div class="cab"><div class="tit"><button class="bmenu" id="bMenu" aria-label="Abrir menu"><i class="bi bi-layout-sidebar"></i></button><div><small>DuoTech Sistemas</small><h1>${TIT[TELA]}</h1></div></div>
+      <div style="display:flex;gap:10px;align-items:center"><a class="bnovo" href="${BASE}cadastro.html" target="_blank" rel="noopener"><i class="bi bi-plus-lg"></i><span>Nova barbearia</span></a><div class="avatar">V</div></div></div>
+      ${corpo}</main></div>`;
+  $('#bSair').onclick = sair; $('#bAtual').onclick = carregar;
+  const lado = $('#lado'), cort = $('#cortina');
+  $('#bMenu').onclick = () => { if (matchMedia('(max-width:820px)').matches) { lado.classList.toggle('aberto'); cort.classList.toggle('on'); } else { MENU_FECHADO = !MENU_FECHADO; document.querySelector('.layout').classList.toggle('fechado', MENU_FECHADO); } };
+  cort.onclick = () => { lado.classList.remove('aberto'); cort.classList.remove('on'); };
+  document.querySelectorAll('[data-tela]').forEach(b => b.onclick = () => { if (b.dataset.tela === 'nova') { window.open(BASE + 'cadastro.html', '_blank', 'noopener'); return; } TELA = b.dataset.tela; desenhar(); });
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTRO = b.dataset.f; desenhar(); });
+  const bu = $('#busca'); if (bu) bu.oninput = () => { BUSCA = bu.value; const p = bu.selectionStart; desenhar(); const n = $('#busca'); n.focus(); n.setSelectionRange(p, p); };
+  document.querySelectorAll('[data-acao]').forEach(b => b.onclick = () => ACOES[b.dataset.acao](b.dataset.id, b));
+  document.querySelectorAll('[data-plano]').forEach(b => b.onclick = () => salvarPlano(b.dataset.plano, b));
+  const px = $('#pixOk'); if (px) px.onclick = () => { gravarPix($('#pixC').value.trim()); toast('Chave Pix salva neste navegador.'); };
+  const cp = $('#copiar'); if (cp) cp.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(BASE + 'cadastro.html').then(() => toast('Link copiado.'), () => toast('Não deu para copiar.')); };
+}
+function cartao(b){
+  const [cls] = estado(b), p = plano(b.plano_id), ren = renovar(b);
+  const alerta = cls === 'vencido' ? 'Teste acabou · toque em Renovar para mandar o aviso' : cls === 'atrasada' ? 'Mensalidade atrasada · toque em Renovar para cobrar' : ren && cls === 'teste' ? 'Teste acabando · bom momento para fechar o plano' : ren && cls === 'ativa' ? 'Mensalidade vence em breve' : '';
+  return `<div class="barb"><div class="top">${logoHtml(b)}<div style="min-width:0"><h3>${esc(b.nome)}</h3><div class="slug">/${esc(b.slug)}</div></div><span class="selo ${cls}">${SELO[cls]}</span></div>
+    <div class="info"><span><i class="bi bi-gem"></i>${esc(p.nome || b.plano_id)} · ${moeda(mens(b))}</span><span>${linhaPrazo(b)}</span>
+      ${b.cidade ? `<span><i class="bi bi-geo-alt"></i>${esc(b.cidade)}</span>` : ''}${b.whatsapp ? `<span><i class="bi bi-whatsapp"></i>${esc(foneBR(b.whatsapp))}</span>` : ''}
+      <span><i class="bi bi-people"></i>${b.clientes} clientes · ${b.assinantes} assinantes</span><span><i class="bi bi-calendar3"></i>${b.agend_30d} agend. em 30 dias</span></div>
+    ${alerta ? `<div class="alerta"><i class="bi bi-alarm"></i> ${alerta}</div>` : ''}
+    ${b.obs ? `<div class="info"><span><i class="bi bi-sticky"></i>${esc(b.obs)}</span></div>` : ''}
+    <div class="botoes"><a class="bt ouro" href="${BASE}index.html?b=${encodeURIComponent(b.slug)}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-in-right"></i> Entrar</a>
+      <button class="bt" data-acao="editar" data-id="${b.id}"><i class="bi bi-pencil"></i> Editar</button>
+      ${b.whatsapp ? (ren ? `<a class="bt wa largo" href="${linkWa(b, 'renovar')}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Renovar</a>` : `<a class="bt wa" href="${linkWa(b, 'oi')}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>`) : ''}</div></div>`;
+}
+const achar = id => (D.barbearias || []).find(b => b.id === id);
+async function salvar(id, dados, msg){ try { await rpc('super_barbearia_salvar', { p_id: id, p_dados: dados }); toast(msg || 'Salvo.'); fechar(); carregar(); } catch (e) { toast(e.message); } }
+function abrir(html){ $('#modal').innerHTML = html; $('#fundo').classList.add('on'); }
+function fechar(){ $('#fundo').classList.remove('on'); }
+$('#fundo').onclick = e => { if (e.target.id === 'fundo') fechar(); };
+
+const ACOES = {
+  pagou(id){
+    const b = achar(id);
+    abrir(`<h3>Recebi a mensalidade</h3><p style="color:var(--suave);margin:0">${esc(b.nome)} · ${moeda(mens(b))}/mês. Hoje pago até: ${dataBR(b.pago_ate)}.</p>
+      <label for="mM">Quantos meses ela pagou?</label><select id="mM">${[1, 2, 3, 6, 12].map(n => `<option value="${n}">${n} ${n === 1 ? 'mês' : 'meses'}${n === 12 ? ' (anual)' : ''}</option>`).join('')}</select>
+      <div style="display:flex;gap:8px;margin-top:16px"><button class="bt linha" onclick="document.getElementById('fundo').classList.remove('on')">Cancelar</button>
+      <button class="bt verde" id="mOk" style="flex:1">Confirmar</button></div>`);
+    $('#mOk').onclick = async () => { $('#mOk').disabled = true;
+      try { const r = await rpc('super_registrar_pagamento', { p_id: id, p_meses: Number($('#mM').value) }); toast(`Ativa e paga até ${dataBR(r.pago_ate)}.`); fechar(); carregar(); }
+      catch (e) { toast(e.message); $('#mOk').disabled = false; } };
+  },
+  mais7(id){
+    const b = achar(id), base = dias(b.teste_ate, D.hoje) < 0 ? D.hoje : String(b.teste_ate).slice(0, 10);
+    const d = new Date(base + 'T12:00:00'); d.setDate(d.getDate() + 7);
+    salvar(id, { situacao: 'teste', teste_ate: d.toISOString().slice(0, 10) }, `Teste estendido até ${d.toLocaleDateString('pt-BR')}.`);
+  },
+  pausar(id){
+    const b = achar(id);
+    if (!confirm(`Pausar a ${b.nome}? O painel e o app do cliente dela mostram "sistema pausado" até você reativar. Os dados ficam guardados.`)) return;
+    salvar(id, { situacao: 'bloqueada' }, 'Barbearia pausada.');
+  },
+  reativar(id){
+    const b = achar(id), venceu = !b.pago_ate || dias(b.pago_ate, D.hoje) < 0;
+    salvar(id, { situacao: venceu && b.teste_ate && dias(b.teste_ate, D.hoje) >= 0 ? 'teste' : 'ativa' }, venceu ? 'Reativada. Registre o pagamento para não aparecer como atrasada.' : 'Reativada.');
+  },
+  editar(id){
+    const b = achar(id);
+    abrir(`<h3>${esc(b.nome)}</h3>
+      <div class="rapidas"><button class="bt verde" data-r="pagou"><i class="bi bi-cash-coin"></i> Recebi a mensalidade</button>
+        ${['teste', 'vencido'].includes(estado(b)[0]) ? '<button class="bt" data-r="mais7"><i class="bi bi-hourglass-split"></i> +7 dias de teste</button>' : ''}
+        ${['bloqueada', 'cancelada'].includes(b.situacao) ? '<button class="bt" data-r="reativar"><i class="bi bi-play-circle"></i> Reativar</button>' : '<button class="bt" data-r="pausar"><i class="bi bi-pause-circle"></i> Pausar</button>'}
+        <a class="bt" href="${BASE}agendar.html?b=${encodeURIComponent(b.slug)}" target="_blank" rel="noopener"><i class="bi bi-phone"></i> App do cliente</a></div>
+      <small style="color:var(--suave)">Dono: ${esc((b.dono && b.dono.nome) || '—')} · ${esc((b.dono && b.dono.email) || b.email || '')} · desde ${dataBR(b.criado_em)}</small>
+      <label for="eP">Plano</label><select id="eP">${(D.planos || []).map(p => `<option value="${p.id}" ${p.id === b.plano_id ? 'selected' : ''}>${esc(p.nome)} · ${moeda(p.preco)}</option>`).join('')}</select>
+      <label for="eM">Mensalidade desta barbearia (vazio = o preço do plano)</label><input id="eM" inputmode="decimal" value="${b.mensalidade != null ? String(b.mensalidade).replace('.', ',') : ''}">
+      <div class="duas"><div><label for="eT">Teste até</label><input id="eT" type="date" value="${b.teste_ate ? String(b.teste_ate).slice(0, 10) : ''}"></div>
+      <div><label for="eG">Pago até</label><input id="eG" type="date" value="${b.pago_ate ? String(b.pago_ate).slice(0, 10) : ''}"></div></div>
+      <label for="eS">Situação</label><select id="eS">${[['teste', 'Em teste'], ['ativa', 'Ativa (pagando)'], ['bloqueada', 'Pausada'], ['cancelada', 'Cancelada']].map(([v, t]) => `<option value="${v}" ${b.situacao === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <label for="eO">Anotação da DuoTech (só você vê)</label><textarea id="eO" rows="3" maxlength="500">${esc(b.obs || '')}</textarea>
+      <div style="display:flex;gap:8px;margin-top:16px"><button class="bt linha" onclick="document.getElementById('fundo').classList.remove('on')">Cancelar</button>
+      <button class="bt ouro" id="eOk" style="flex:1">Salvar</button></div>`);
+    document.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { const a = x.dataset.r; if (a !== 'pagou') fechar(); ACOES[a](id, x); });
+    $('#eOk').onclick = () => {
+      const m = $('#eM').value.trim().replace(/\./g, '').replace(',', '.');
+      if (m && isNaN(Number(m))) return toast('Mensalidade inválida.');
+      salvar(id, { plano_id: $('#eP').value, mensalidade: m, teste_ate: $('#eT').value, pago_ate: $('#eG').value, situacao: $('#eS').value, obs: $('#eO').value.trim() });
+    };
+  },
+};
+async function salvarPlano(id, bt){
+  const num = v => Number(String(v).trim().replace(/\./g, '').replace(',', '.'));
+  bt.disabled = true;
+  try { await rpc('super_plano_salvar', { p_id: id, p_nome: $('#pn_' + id).value, p_preco: num($('#pm_' + id).value), p_preco_anual: num($('#pa_' + id).value) }); toast('Plano salvo.'); carregar(); }
+  catch (e) { toast(e.message); bt.disabled = false; }
+}
+
+carregar();
+})();
+</script>
+</body>
+</html>

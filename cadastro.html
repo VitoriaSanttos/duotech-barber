@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crie o sistema da sua barbearia · DuoTech Barber</title>
+<meta name="description" content="Agenda, app do cliente, planos de assinatura e financeiro para a sua barbearia. Teste grátis por 7 dias.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="img/duotech-icone.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+:root{--ouro:#c9a84c;--fundo:#0b0b0b;--card:#151515;--linha:#2a2a2a;--texto:#f3f3f3;--suave:#a8a8a8;--erro:#ff7b72;--ok:#3fb950}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.topo{display:flex;align-items:center;gap:10px;padding:18px 20px;max-width:720px;margin:0 auto}
+.topo b{font-size:1.05rem;letter-spacing:.02em}.topo span{color:var(--ouro)}
+.caixa{max-width:720px;margin:0 auto 60px;padding:0 16px}
+.passos{display:flex;gap:6px;margin:6px 0 18px}
+.passos i{flex:1;height:5px;border-radius:5px;background:var(--linha)}
+.passos i.feito{background:var(--ouro)}
+.cartao{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:20px}
+h1{font-size:1.45rem;margin:0 0 4px}h2{font-size:1.1rem;margin:18px 0 8px}
+p.sub{color:var(--suave);margin:0 0 16px}
+label{display:block;font-size:.88rem;color:var(--suave);margin:12px 0 5px}
+input,select{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--linha);background:#0f0f0f;color:var(--texto);font:inherit}
+input:focus,select:focus{outline:none;border-color:var(--ouro)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tres{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end}
+@media(max-width:520px){.duas{grid-template-columns:1fr}.tres{grid-template-columns:1fr 1fr}.tres .nm{grid-column:1/-1}}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:11px;border:1px solid var(--linha);background:transparent;color:var(--texto);font:inherit;font-weight:600;cursor:pointer}
+.bt.ouro{background:var(--ouro);border-color:var(--ouro);color:#111}
+.bt.peq{padding:8px 12px;font-size:.88rem}
+.bt:disabled{opacity:.5;cursor:default}
+.acoes{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.erro{color:var(--erro);font-size:.9rem;min-height:1.2em;margin-top:10px}
+.dia{display:grid;grid-template-columns:110px auto 1fr 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linha)}
+.dia input[type=time]{padding:8px}
+.dia.fechado input[type=time]{opacity:.35}
+.chave{position:relative;width:44px;height:26px;display:inline-block}
+.chave input{opacity:0;width:0;height:0}
+.chave span{position:absolute;inset:0;background:#333;border-radius:26px;transition:.2s}
+.chave span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.chave input:checked+span{background:var(--ouro)}.chave input:checked+span:before{transform:translateX(18px)}
+.cores{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cores button{width:36px;height:36px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.cores button.on{border-color:#fff}
+.logo-prev{width:120px;height:120px;border-radius:18px;border:1px dashed var(--linha);display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0f0f0f;margin-top:6px}
+.logo-prev img{max-width:100%;max-height:100%}
+.item{background:#0f0f0f;border:1px solid var(--linha);border-radius:12px;padding:10px;margin-bottom:8px}
+.lixo{background:none;border:0;color:var(--suave);font-size:1.15rem;cursor:pointer;padding:8px}
+.dica{font-size:.85rem;color:var(--suave);background:#1b1708;border:1px solid #3b3112;border-radius:10px;padding:10px 12px;margin-top:12px}
+.fim{text-align:center}.fim .grande{font-size:3.2rem;color:var(--ouro)}
+.link{word-break:break-all;background:#0f0f0f;border:1px solid var(--linha);border-radius:10px;padding:10px;margin:6px 0 4px;font-size:.9rem}
+.marcar{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:.92rem;color:var(--suave)}
+.marcar input{width:auto;margin-top:4px}
+.preview-cor{height:6px;border-radius:6px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="topo"><i class="bi bi-scissors" style="color:var(--ouro);font-size:1.3rem"></i><b>DuoTech <span>Barber</span></b></div>
+<div class="caixa">
+  <div class="passos" id="passos"></div>
+  <div class="cartao" id="tela"></div>
+</div>
+
+<script src="js/config.js?v=76"></script>
+<script>
+/* ═══════════════════════════════════════════════
+   DuoTech Barber · cadastro.html (v75 · SaaS)
+   Cadastro guiado de uma barbearia nova. No fim, a função "barbearia-nova"
+   cria a conta do dono, a barbearia, a equipe, os serviços e os horários,
+   e o dono já entra no painel. Teste grátis de 7 dias.
+═══════════════════════════════════════════════ */
+(function(){
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const CORES = ['#c9a84c', '#d4a373', '#e63946', '#2a9d8f', '#3a86ff', '#8338ec', '#f4f4f4', '#ff7a00'];
+const SALVO = 'duotech_cadastro_rascunho';
+
+const D = (() => { try { return JSON.parse(localStorage.getItem(SALVO)) || null; } catch(_) { return null; } })() || {
+  passo: 0,
+  b: { nome: '', cidade: '', whatsapp: '', instagram: '', endereco: '' },
+  cor: '#c9a84c', logo: '',
+  horarios: { 0: [], 1: [['09:00', '19:00']], 2: [['09:00', '19:00']], 3: [['09:00', '19:00']], 4: [['09:00', '19:00']], 5: [['09:00', '19:00']], 6: [['08:00', '14:00']] },
+  servicos: [
+    { nome: 'Corte', preco: 40, duracao_min: 30, categoria: 'corte' },
+    { nome: 'Barba', preco: 35, duracao_min: 30, categoria: 'barba' },
+    { nome: 'Corte + Barba', preco: 70, duracao_min: 60, categoria: 'combo' },
+    { nome: 'Sobrancelha', preco: 15, duracao_min: 10, categoria: 'outros' },
+  ],
+  donoAtende: true, donoComissao: 0,
+  barbeiros: [],
+  pix: { tipo: 'telefone', chave: '', nome: '' },
+  conta: { nome: '', email: '' },
+};
+const guardar = () => { try { const c = JSON.parse(JSON.stringify(D)); localStorage.setItem(SALVO, JSON.stringify(c)); } catch(_){} };
+
+const PASSOS = [
+  { t: 'Sua barbearia', f: telaBarbearia, ok: okBarbearia },
+  { t: 'Logo e cor', f: telaVisual, ok: () => '' },
+  { t: 'Horários', f: telaHorarios, ok: okHorarios },
+  { t: 'Serviços e preços', f: telaServicos, ok: okServicos },
+  { t: 'Equipe', f: telaEquipe, ok: okEquipe },
+  { t: 'Pix', f: telaPix, ok: () => '' },
+  { t: 'Sua conta', f: telaConta, ok: okConta },
+];
+
+function desenhar(){
+  $('#passos').innerHTML = PASSOS.map((_, i) => `<i class="${i <= D.passo ? 'feito' : ''}"></i>`).join('');
+  const p = PASSOS[D.passo];
+  $('#tela').innerHTML = `<div style="color:var(--suave);font-size:.85rem">Passo ${D.passo + 1} de ${PASSOS.length}</div>${p.f()}
+    <div class="erro" id="erro"></div>
+    <div class="acoes">
+      ${D.passo ? '<button class="bt" id="voltar"><i class="bi bi-arrow-left"></i> Voltar</button>' : '<span></span>'}
+      <button class="bt ouro" id="seguir">${D.passo === PASSOS.length - 1 ? '<i class="bi bi-rocket-takeoff"></i> Criar meu sistema' : 'Continuar <i class="bi bi-arrow-right"></i>'}</button>
+    </div>`;
+  ligar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function ligar(){
+  const v = $('#voltar'); if (v) v.onclick = () => { ler(); D.passo--; guardar(); desenhar(); };
+  $('#seguir').onclick = async () => {
+    ler();
+    const e = PASSOS[D.passo].ok(); if (e) { $('#erro').textContent = e; return; }
+    guardar();
+    if (D.passo === PASSOS.length - 1) return criar();
+    D.passo++; desenhar();
+  };
+  if (PASSOS[D.passo].depois) PASSOS[D.passo].depois();
+  document.querySelectorAll('[data-acao]').forEach(b => b.onclick = acao);
+  const lg = $('#logoArq'); if (lg) lg.onchange = carregarLogo;
+}
+function val(id){ const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function so(v){ return String(v || '').replace(/\D/g, ''); }
+
+/* ── 1. Barbearia ── */
+function telaBarbearia(){
+  return `<h1>Vamos montar o sistema da sua barbearia</h1>
+  <p class="sub">Leva uns 5 minutos. Você testa grátis por 7 dias, sem cartão.</p>
+  <label for="bNome">Nome da barbearia</label><input id="bNome" maxlength="60" placeholder="Ex.: Barbearia do Zé" value="${esc(D.b.nome)}">
+  <div class="duas"><div><label for="bCid">Cidade</label><input id="bCid" maxlength="60" placeholder="Ex.: Ribeirão Preto/SP" value="${esc(D.b.cidade)}"></div>
+  <div><label for="bWa">WhatsApp da barbearia</label><input id="bWa" inputmode="tel" maxlength="20" placeholder="(16) 99999-9999" value="${esc(D.b.whatsapp)}"></div></div>
+  <div class="duas"><div><label for="bIg">Instagram (opcional)</label><input id="bIg" maxlength="40" placeholder="@suabarbearia" value="${esc(D.b.instagram)}"></div>
+  <div><label for="bEnd">Endereço (opcional)</label><input id="bEnd" maxlength="140" placeholder="Rua, número, bairro" value="${esc(D.b.endereco)}"></div></div>`;
+}
+function okBarbearia(){
+  if (D.b.nome.length < 3) return 'Digite o nome da barbearia.';
+  if (D.b.cidade.length < 2) return 'Digite a cidade.';
+  const w = so(D.b.whatsapp); if (w.length < 10 || w.length > 13) return 'Digite o WhatsApp com DDD.';
+  return '';
+}
+
+/* ── 2. Visual ── */
+function telaVisual(){
+  return `<h1>Logo e cor</h1><p class="sub">Aparecem no app que o seu cliente usa para agendar. Dá para trocar depois.</p>
+  <label>Logo (PNG ou JPG)</label>
+  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div class="logo-prev" id="logoPrev">${D.logo ? `<img src="${D.logo}" alt="Logo">` : '<i class="bi bi-image" style="font-size:2rem;color:var(--suave)"></i>'}</div>
+    <div><input type="file" id="logoArq" accept="image/png,image/jpeg,image/webp" style="display:none">
+      <button class="bt peq" data-acao="logo"><i class="bi bi-upload"></i> ${D.logo ? 'Trocar logo' : 'Enviar logo'}</button>
+      ${D.logo ? '<button class="bt peq" data-acao="tiraLogo" style="margin-left:6px">Tirar</button>' : ''}
+      <div style="font-size:.82rem;color:var(--suave);margin-top:6px">Sem logo agora? Pode pular.</div></div>
+  </div>
+  <label>Cor principal</label>
+  <div class="cores">${CORES.map(c => `<button data-acao="cor" data-cor="${c}" class="${D.cor === c ? 'on' : ''}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('')}
+    <input type="color" id="corLivre" value="${esc(D.cor)}" style="width:44px;height:38px;padding:2px" title="Outra cor"></div>
+  <div class="preview-cor" style="background:${esc(D.cor)}"></div>`;
+}
+PASSOS[1].depois = () => { const c = $('#corLivre'); if (c) c.oninput = () => { D.cor = c.value; guardar(); desenhar(); }; };
+async function carregarLogo(ev){
+  const f = ev.target.files && ev.target.files[0]; if (!f) return;
+  if (f.size > 8 * 1024 * 1024) { $('#erro').textContent = 'Imagem muito grande (máx. 8 MB).'; return; }
+  const img = new Image(); const url = URL.createObjectURL(f);
+  img.onload = () => {
+    const m = 512, k = Math.min(1, m / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    let d = cv.toDataURL('image/png'); if (d.length > 350000) d = cv.toDataURL('image/webp', .85);
+    if (d.length > 350000) d = cv.toDataURL('image/jpeg', .8);
+    D.logo = d; URL.revokeObjectURL(url); guardar(); desenhar();
+  };
+  img.onerror = () => { $('#erro').textContent = 'Não consegui abrir essa imagem.'; };
+  img.src = url;
+}
+
+/* ── 3. Horários ── */
+function telaHorarios(){
+  return `<h1>Horário de funcionamento</h1><p class="sub">O app só oferece horários dentro destes intervalos.</p>
+  ${[1, 2, 3, 4, 5, 6, 0].map(d => { const h = (D.horarios[d] || [])[0]; return `<div class="dia ${h ? '' : 'fechado'}">
+    <b>${DIAS[d]}</b><label class="chave" style="margin:0"><input type="checkbox" id="hA${d}" ${h ? 'checked' : ''} data-acao="dia" data-d="${d}"><span></span></label>
+    <input type="time" id="hI${d}" value="${h ? h[0] : '09:00'}" ${h ? '' : 'disabled'} aria-label="${DIAS[d]} abre">
+    <input type="time" id="hF${d}" value="${h ? h[1] : '19:00'}" ${h ? '' : 'disabled'} aria-label="${DIAS[d]} fecha"></div>`; }).join('')}
+  <div class="dica"><i class="bi bi-info-circle"></i> Horário de almoço, folgas e bloqueios você ajusta depois, na agenda do painel.</div>`;
+}
+function lerHorarios(){
+  for (let d = 0; d < 7; d++) { const a = document.getElementById('hA' + d); if (!a) return;
+    D.horarios[d] = a.checked ? [[val('hI' + d) || '09:00', val('hF' + d) || '19:00']] : []; }
+}
+function okHorarios(){
+  if (!Object.values(D.horarios).some(x => x.length)) return 'Abra pelo menos um dia.';
+  for (const [d, x] of Object.entries(D.horarios)) if (x.length && x[0][0] >= x[0][1]) return `${DIAS[d]}: o horário de fechar tem que ser depois do de abrir.`;
+  return '';
+}
+
+/* ── 4. Serviços ── */
+function telaServicos(){
+  return `<h1>Serviços e preços</h1><p class="sub">Já deixamos os mais comuns. Ajuste os valores e o tempo de cada um.</p>
+  ${D.servicos.map((s, i) => `<div class="item"><div class="tres">
+    <div class="nm"><label for="sN${i}" style="margin-top:0">Serviço</label><input id="sN${i}" maxlength="50" value="${esc(s.nome)}"></div>
+    <div><label for="sP${i}" style="margin-top:0">Preço (R$)</label><input id="sP${i}" inputmode="decimal" value="${esc(String(s.preco).replace('.', ','))}"></div>
+    <div><label for="sD${i}" style="margin-top:0">Minutos</label><input id="sD${i}" inputmode="numeric" value="${esc(s.duracao_min)}"></div>
+    <button class="lixo" data-acao="tiraServ" data-i="${i}" aria-label="Remover ${esc(s.nome)}"><i class="bi bi-trash"></i></button></div></div>`).join('')}
+  <button class="bt peq" data-acao="maisServ"><i class="bi bi-plus-lg"></i> Adicionar serviço</button>`;
+}
+function lerServicos(){
+  D.servicos = D.servicos.map((s, i) => document.getElementById('sN' + i) ? ({ ...s, nome: val('sN' + i),
+    preco: Number(val('sP' + i).replace(/\./g, '').replace(',', '.')) || 0, duracao_min: parseInt(val('sD' + i)) || 30 }) : s);
+}
+function okServicos(){
+  const v = D.servicos.filter(s => s.nome);
+  if (!v.length) return 'Cadastre pelo menos um serviço.';
+  if (v.some(s => s.duracao_min < 5 || s.duracao_min > 480)) return 'O tempo de cada serviço tem que ficar entre 5 e 480 minutos.';
+  D.servicos = v; return '';
+}
+
+/* ── 5. Equipe ── */
+function telaEquipe(){
+  return `<h1>Quem atende</h1><p class="sub">Cada barbeiro tem a própria agenda. O login de cada um você cria depois, no painel.</p>
+  <div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div><b>Eu também corto</b><div style="font-size:.85rem;color:var(--suave)">Você aparece como barbeiro na agenda.</div></div>
+    <label class="chave"><input type="checkbox" id="donoAtende" ${D.donoAtende ? 'checked' : ''}><span></span></label></div>
+  <h2>Barbeiros da equipe</h2>
+  ${D.barbeiros.map((b, i) => `<div class="item"><div class="tres" style="grid-template-columns:2fr 1fr auto">
+    <div class="nm"><label for="eN${i}" style="margin-top:0">Nome</label><input id="eN${i}" maxlength="50" value="${esc(b.nome)}"></div>
+    <div><label for="eC${i}" style="margin-top:0">Comissão %</label><input id="eC${i}" inputmode="numeric" value="${esc(b.comissao_pct)}"></div>
+    <button class="lixo" data-acao="tiraBarb" data-i="${i}" aria-label="Remover"><i class="bi bi-trash"></i></button></div></div>`).join('') || '<p class="sub" style="margin:0 0 10px">Nenhum barbeiro além de você ainda.</p>'}
+  <button class="bt peq" data-acao="maisBarb"><i class="bi bi-person-plus"></i> Adicionar barbeiro</button>`;
+}
+function lerEquipe(){
+  const d = $('#donoAtende'); if (d) D.donoAtende = d.checked;
+  D.barbeiros = D.barbeiros.map((b, i) => document.getElementById('eN' + i) ? ({ nome: val('eN' + i), comissao_pct: Math.min(100, Math.max(0, parseInt(val('eC' + i)) || 0)) }) : b);
+}
+function okEquipe(){
+  D.barbeiros = D.barbeiros.filter(b => b.nome);
+  if (!D.donoAtende && !D.barbeiros.length) return 'Precisa ter pelo menos um barbeiro atendendo.';
+  return '';
+}
+
+/* ── 6. Pix ── */
+function telaPix(){
+  return `<h1>Chave Pix da barbearia</h1><p class="sub">O cliente paga o plano e o sinal direto para você. Pode preencher depois.</p>
+  <div class="duas"><div><label for="pT">Tipo de chave</label><select id="pT">${[['telefone', 'Celular'], ['cpf', 'CPF'], ['cnpj', 'CNPJ'], ['email', 'E-mail'], ['aleatoria', 'Aleatória']].map(([v, t]) => `<option value="${v}" ${D.pix.tipo === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+  <div><label for="pC">Chave</label><input id="pC" maxlength="80" value="${esc(D.pix.chave)}"></div></div>
+  <label for="pN">Nome de quem recebe (como aparece no banco)</label><input id="pN" maxlength="25" value="${esc(D.pix.nome)}">`;
+}
+
+/* ── 7. Conta ── */
+function telaConta(){
+  return `<h1>Sua conta de dono</h1><p class="sub">É com ela que você entra no painel da barbearia.</p>
+  <label for="cN">Seu nome</label><input id="cN" maxlength="60" autocomplete="name" value="${esc(D.conta.nome)}">
+  <label for="cE">E-mail</label><input id="cE" type="email" autocomplete="email" maxlength="120" value="${esc(D.conta.email)}">
+  <div class="duas"><div><label for="cS">Senha</label><input id="cS" type="password" autocomplete="new-password" minlength="8" maxlength="72"></div>
+  <div><label for="cS2">Repita a senha</label><input id="cS2" type="password" autocomplete="new-password" maxlength="72"></div></div>
+  <label class="marcar"><input type="checkbox" id="cOk"> <span>Li e aceito os <a href="termos.html" target="_blank" style="color:var(--ouro)">termos de uso</a>. Os dados dos meus clientes são meus; a DuoTech só guarda e processa para o sistema funcionar.</span></label>`;
+}
+let SENHA = '';
+function lerConta(){ if (!$('#cN')) return; D.conta.nome = val('cN'); D.conta.email = val('cE').toLowerCase(); SENHA = ($('#cS') || {}).value || ''; }
+function okConta(){
+  if (D.conta.nome.length < 2) return 'Digite seu nome.';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(D.conta.email)) return 'Digite um e-mail válido.';
+  if (SENHA.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+  if (SENHA !== (($('#cS2') || {}).value || '')) return 'As duas senhas não estão iguais.';
+  if (!($('#cOk') || {}).checked) return 'Marque que aceita os termos de uso.';
+  return '';
+}
+
+/* ── leitura geral e ações ── */
+function ler(){
+  if ($('#bNome')) Object.assign(D.b, { nome: val('bNome'), cidade: val('bCid'), whatsapp: val('bWa'), instagram: val('bIg').replace(/^@/, ''), endereco: val('bEnd') });
+  if ($('#hA1')) lerHorarios();
+  if ($('#sN0') || D.passo === 3) lerServicos();
+  if ($('#donoAtende')) lerEquipe();
+  if ($('#pT')) D.pix = { tipo: val('pT'), chave: val('pC'), nome: val('pN') };
+  lerConta();
+}
+function acao(ev){
+  const b = ev.currentTarget, a = b.dataset.acao;
+  if (a === 'dia') { ler(); guardar(); desenhar(); return; }
+  ev.preventDefault(); ler();
+  if (a === 'logo') { $('#logoArq').click(); return; }
+  if (a === 'tiraLogo') D.logo = '';
+  if (a === 'cor') D.cor = b.dataset.cor;
+  if (a === 'maisServ') D.servicos.push({ nome: '', preco: 0, duracao_min: 30, categoria: 'outros' });
+  if (a === 'tiraServ') D.servicos.splice(+b.dataset.i, 1);
+  if (a === 'maisBarb') D.barbeiros.push({ nome: '', comissao_pct: 50 });
+  if (a === 'tiraBarb') D.barbeiros.splice(+b.dataset.i, 1);
+  guardar(); desenhar();
+}
+
+/* ── criar ── */
+async function criar(){
+  const bt = $('#seguir'); bt.disabled = true; bt.innerHTML = '<i class="bi bi-hourglass-split"></i> Criando…';
+  const corpo = {
+    barbearia: { ...D.b, whatsapp: so(D.b.whatsapp), cor: D.cor, logo: D.logo || null },
+    horarios: D.horarios, servicos: D.servicos, dono_atende: D.donoAtende, barbeiros: D.barbeiros,
+    pix: D.pix.chave ? D.pix : null,
+    conta: { ...D.conta, senha: SENHA },
+  };
+  let r;
+  try {
+    const resp = await fetch(CONFIG.SUPABASE_URL + '/functions/v1/barbearia-nova', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CONFIG.SUPABASE_ANON }, body: JSON.stringify(corpo) });
+    r = await resp.json();
+  } catch(_) { r = { erro: 'Sem conexão. Tente de novo.' }; }
+  if (!r || r.erro) { bt.disabled = false; bt.innerHTML = '<i class="bi bi-rocket-takeoff"></i> Criar meu sistema'; $('#erro').textContent = (r && r.erro) || 'Não deu certo. Tente de novo.'; return; }
+  try { localStorage.removeItem(SALVO); localStorage.setItem('barber_slug', r.slug); } catch(_){}
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  const painel = base + 'index.html?b=' + r.slug, app = base + 'agendar.html?b=' + r.slug;
+  $('#passos').innerHTML = PASSOS.map(() => '<i class="feito"></i>').join('');
+  $('#tela').innerHTML = `<div class="fim"><div class="grande"><i class="bi bi-check-circle-fill"></i></div>
+    <h1>Pronto! A ${esc(D.b.nome)} já está no ar</h1>
+    <p class="sub">Seu teste grátis vai até <b>${new Date(r.teste_ate + 'T12:00:00').toLocaleDateString('pt-BR')}</b>.</p></div>
+    <label>Link para os clientes agendarem (coloque na bio do Instagram)</label><div class="link">${esc(app)}</div>
+    <button class="bt peq" data-copiar="${esc(app)}"><i class="bi bi-files"></i> Copiar link</button>
+    <label style="margin-top:16px">Seu painel</label><div class="link">${esc(painel)}</div>
+    <p style="font-size:.88rem;color:var(--suave)">Entre com o e-mail <b>${esc(D.conta.email)}</b> e a senha que você criou.</p>
+    <div class="acoes"><span></span><a class="bt ouro" href="${esc(painel)}"><i class="bi bi-box-arrow-in-right"></i> Entrar no painel</a></div>`;
+  document.querySelectorAll('[data-copiar]').forEach(b => b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar); b.innerHTML = '<i class="bi bi-check2"></i> Copiado'; });
+}
+
+desenhar();
+})();
+</script>
+</body>
+</html>

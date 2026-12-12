@@ -36,10 +36,11 @@ async function cliente(){
 async function obterEmpresaId(){
   if (empresaId) return empresaId;
   const c = await cliente();
-  const { data, error } = await c.from('empresas').select('id').eq('slug', CONFIG.BARBEARIA_SLUG).maybeSingle();
+  // v75 (SaaS): a barbearia é a do login, não a do endereço
+  const { data, error } = await c.rpc('minha_empresa');
   if (error) throw error;
-  if (!data) throw new Error('Sua conta não tem acesso a esta barbearia.');
-  return (empresaId = data.id);
+  if (!data) throw new Error('Sua conta não tem acesso a uma barbearia.');
+  return (empresaId = data);
 }
 const paraItem = r => ({
   id: r.id, nome: r.nome, especialidade: r.especialidade || '', foto_url: r.foto_url || null,
@@ -59,6 +60,7 @@ async function aplicarBarbearia(c){
   const { data: mb, error } = await c.rpc('minha_barbearia');
   if (error || !mb) return;                     // conta DuoTech, ou SQL da plataforma ainda não rodado
   window.BARBEARIA = mb;
+  if (CONFIG.usarBarbearia) CONFIG.usarBarbearia(mb);
   const mod = mb.modulos || {};
   Object.keys(mod).filter(k => mod[k] === false).forEach(k =>
     document.querySelectorAll(`[data-nav="${k}"]`).forEach(el => { (el.closest('li') || el).hidden = true; }));
@@ -193,7 +195,7 @@ Equipe.iniciar = async function(){
   if (!data.session) return false;
   try { await Equipe.carregar(); }
   catch(e){                                  // conta sem acesso a esta barbearia: volta para o login
-    await c.auth.signOut().catch(() => {});
+    await c.auth.signOut({ scope: 'local' }).catch(() => {});
     throw new Error(traduzErro(e));
   }
   return true;
@@ -209,16 +211,16 @@ window.entrarPainel = async function(ev){
     const { error } = await c.auth.signInWithPassword({ email, password: senha });
     if (error) throw error;
     try { await Equipe.carregar(); }
-    catch(e2){ await c.auth.signOut().catch(() => {}); throw e2; }   // sem acesso: não fica logado
+    catch(e2){ await c.auth.signOut({ scope: 'local' }).catch(() => {}); throw e2; }   // sem acesso: não fica logado
     document.getElementById('login-painel').hidden = true;
     document.getElementById('login-senha').value = '';
     mostrarSair();
-    navegar('inicio');
+    navegar('agenda');
   } catch(e){ erro.textContent = traduzErro(e); }
   btn.disabled = false; btn.textContent = 'Entrar';
 };
 window.sairPainel = async function(){
-  try { const c = await cliente(); await c.auth.signOut(); } catch(e){}
+  try { const c = await cliente(); await c.auth.signOut({ scope: 'local' }); } catch(e){}
   window.EQUIPE = null; empresaId = null;
   location.reload();
 };

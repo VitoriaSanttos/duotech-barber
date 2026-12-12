@@ -189,11 +189,20 @@ function abrirForm(tipo, item){
   } else if (tipo === 'plano') {
     titulo = item ? 'Editar plano' : 'Novo plano';
     html = campo('cNome', 'Nome do plano *', x.nome, 'maxlength="60" placeholder="Ex.: Corte Ilimitado"') + `
-      <div class="cad-2">${campo('cPreco', 'Preço por mês (R$) *', x.preco != null ? precoBR(x.preco) : '', 'inputmode="decimal" placeholder="0,00"')}
+      <div class="cad-2">${campo('cPreco', 'Preço por mês (R$) *', x.preco != null ? precoBR(x.preco) : '', 'inputmode="decimal" placeholder="0,00" oninput="CAD.sugerir()"')}
         ${campo('cVagas', 'Vagas (deixe vazio = sem limite)', x.vagas_total ?? '', 'type="number" min="1" inputmode="numeric"')}</div>
+      <div class="campo"><label>Pagamento adiantado no cartão (opcional)</label>
+        <p class="text-sm text-muted" style="margin:0 0 8px">Valor total do período. Deixe vazio o que não quiser oferecer. Só aparece no app quando a cobrança automática (Asaas) estiver ligada.</p>
+        <div class="cad-2">${[[2, 'Bimestral (2 meses)', 5], [3, 'Trimestral (3 meses)', 8], [6, 'Semestral (6 meses)', 12], [12, 'Anual (12 meses)', 18]].map(([n, t, desc]) =>
+          campo('cP' + n, t, (x.precos_periodo || {})[n] != null ? precoBR((x.precos_periodo || {})[n]) : '', `inputmode="decimal" data-desc="${desc}" data-meses="${n}" placeholder="vazio = não oferece"`)).join('')}</div>
+        <p class="text-sm text-muted" id="cSug" style="margin-top:4px"></p></div>
       <div class="campo"><label for="cVant">O que inclui (uma linha por item)</label><textarea id="cVant" rows="4" maxlength="600" placeholder="Cortes ilimitados no mês&#10;De segunda a quarta">${H((x.vantagens || []).join('\n'))}</textarea></div>
       ${campo('cVig', 'Vigência', x.vigencia || 'Indeterminado', 'maxlength="40"')}
-      ${caixa('cTop', 'Marcar como "Mais vendido"', x.mais_vendido)}`;
+      ${caixa('cTop', 'Marcar como "Mais vendido"', x.mais_vendido)}
+      <div class="campo"><label for="cCor">Cor na agenda</label>
+        <div class="cad-cores"><button type="button" class="cad-cor" style="background:#e8700a" title="Laranja" aria-label="Laranja" onclick="CAD.cor('#e8700a')"></button><button type="button" class="cad-cor" style="background:#1a63d4" title="Azul" aria-label="Azul" onclick="CAD.cor('#1a63d4')"></button><button type="button" class="cad-cor" style="background:#7829b0" title="Roxo" aria-label="Roxo" onclick="CAD.cor('#7829b0')"></button><button type="button" class="cad-cor" style="background:#111111" title="Preto" aria-label="Preto" onclick="CAD.cor('#111111')"></button><button type="button" class="cad-cor" style="background:#c9a84c" title="Dourado" aria-label="Dourado" onclick="CAD.cor('#c9a84c')"></button><button type="button" class="cad-cor" style="background:#0f9d8a" title="Verde-água" aria-label="Verde-água" onclick="CAD.cor('#0f9d8a')"></button><button type="button" class="cad-cor" style="background:#d81b60" title="Pink" aria-label="Pink" onclick="CAD.cor('#d81b60')"></button><button type="button" class="cad-cor" style="background:#b3261e" title="Vermelho" aria-label="Vermelho" onclick="CAD.cor('#b3261e')"></button><button type="button" class="cad-cor" style="background:#6d4c41" title="Marrom" aria-label="Marrom" onclick="CAD.cor('#6d4c41')"></button><button type="button" class="cad-cor" style="background:#546e7a" title="Cinza-azulado" aria-label="Cinza-azulado" onclick="CAD.cor('#546e7a')"></button><input type="color" id="cCor" value="${x.cor || '#c9a84c'}" aria-label="Escolher outra cor" oninput="document.getElementById('cCorAuto').checked=false">
+          <label class="cad-auto"><input type="checkbox" id="cCorAuto" ${x.cor ? '' : 'checked'}> Automática (pelo preço)</label></div>
+        <small class="text-muted">Os horários dos clientes deste plano aparecem com essa cor na agenda.</small></div>`;
   } else {
     titulo = item ? 'Editar prêmio' : 'Novo prêmio';
     html = campo('cNome', 'Prêmio *', x.nome, 'maxlength="60" placeholder="Ex.: Corte grátis"') +
@@ -204,6 +213,7 @@ function abrirForm(tipo, item){
   document.getElementById('cadForm').innerHTML = `<div class="erro-form" id="cadErro" hidden></div>${html}
     <button class="btn-modal primario" type="submit" id="cadSalvar">Salvar</button>`;
   _abrirModal('modal-cad');
+  if (tipo === 'plano' && window.CAD) CAD.sugerir();
   setTimeout(() => { const n = document.getElementById('cNome'); if (n && !item) n.focus(); }, 60);
 }
 
@@ -227,8 +237,11 @@ async function salvar(ev){
     if (v('cNome').trim().length < 2) return err('Digite o nome do plano.');
     if (!(preco > 0)) return err('Digite o preço por mês (ex.: 160,00).');
     tabela = 'planos_cliente';
-    campos = { nome: v('cNome').trim(), preco, vagas_total: vagas > 0 ? vagas : null, vigencia: v('cVig').trim() || 'Indeterminado',
-      vantagens: v('cVant').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12), mais_vendido: ck('cTop') };
+    const precos_periodo = {};
+    for (const n of [2, 3, 6, 12]) { const t = v('cP' + n).trim(); if (t) { const vv = num(t); if (!(vv > 0)) return err('Confira o preço de ' + n + ' meses.'); precos_periodo[n] = vv; } }
+    campos = { nome: v('cNome').trim(), preco, periodo_meses: 1, precos_periodo, vagas_total: vagas > 0 ? vagas : null, vigencia: v('cVig').trim() || 'Indeterminado',
+      vantagens: v('cVant').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12), mais_vendido: ck('cTop'),
+      cor: ck('cCorAuto') ? null : (/^#[0-9a-f]{6}$/i.test(v('cCor')) ? v('cCor') : null) };
   } else {
     const pts = parseInt(v('cPts'), 10);
     if (v('cNome').trim().length < 2) return err('Digite o nome do prêmio.');
@@ -239,7 +252,8 @@ async function salvar(ev){
   const b = document.getElementById('cadSalvar'); b.disabled = true; b.textContent = 'Salvando…';
   try {
     await gravar(tabela, campos, item && item.id);
-    fecharModal('modal-cad'); DB.toast(item ? 'Alteração salva!' : 'Cadastrado!', 'sucesso'); navegar('cadastros');
+    fecharModal('modal-cad'); DB.toast(item ? 'Alteração salva!' : 'Cadastrado!', 'sucesso');
+    if (window._telaAtual === 'planos') navegar('planos', { aba: 'planos' }); else navegar('cadastros');
   } catch(e){ err(erroTxt(e)); b.disabled = false; b.textContent = 'Salvar'; }
 }
 
@@ -282,10 +296,25 @@ async function remover(tipo, id){
 
 const lista = t => ({ servico: D.servicos, plano: D.planos, premio: D.premios })[t];
 window.CAD = {
+  cor(h){ const c = document.getElementById('cCor'), a = document.getElementById('cCorAuto'); if (c) c.value = h; if (a) a.checked = false; },
   aba(k){ aba = k; apagar = null; navegar('cadastros'); },
   novo(t){ abrirForm(t, null); },
   editar(t, id){ abrirForm(t, lista(t).find(x => x.id === id)); },
   salvar, preco: salvarPreco, salvarHorario, remover,
+  /* sugestão de preço com desconto para os períodos */
+  sugerir(){
+    const m = num((document.getElementById('cPreco') || {}).value || ''), el = document.getElementById('cSug'); if (!el) return;
+    el.textContent = m > 0 ? 'Sugestão com desconto: ' + [[2, 5], [3, 8], [6, 12], [12, 18]].map(([n, d]) => `${n} meses ${DB.moeda(Math.round(m * n * (1 - d / 100)))} (−${d}%)`).join(' · ') : '';
+  },
+  /* usado pelo Clube Gold → Planos */
+  async abrirPlano(id){ try { await carregar(); } catch(e){ return DB.toast(erroTxt(e), 'erro'); } aba = 'planos';
+    if (!document.getElementById('modal-cad')) document.body.insertAdjacentHTML('beforeend', `<div class="overlay" id="modal-cad"><div class="modal crm-modal"><div class="modal-topo"><h3 id="cadTitulo"></h3>
+    <button class="btn-fechar" onclick="fecharModal('modal-cad')" aria-label="Fechar">×</button></div><form id="cadForm" onsubmit="CAD.salvar(event)" novalidate></form></div></div>`);
+    let it = id ? D.planos.find(x => x.id === id) : null;
+    if (id && !it) {   // v94: plano que não aparece no app (inativo) também abre para editar
+      try { const { data } = await (await Equipe.sb()).from('planos_cliente').select('*').eq('id', id).maybeSingle(); if (data) { D.planos.push(data); it = data; } } catch (_) {}
+    }
+    abrirForm('plano', it); },
 };
 if (typeof TITULOS !== 'undefined') TITULOS.cadastros = 'Cadastros';
 })();

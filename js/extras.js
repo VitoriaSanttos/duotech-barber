@@ -44,13 +44,17 @@ function htmlMais(){
   const itens = [];
   if (X.protese && acharServ(/pr[oó]tese/i).length) itens.push(['protese', 'bi-stars', 'Prótese capilar', 'Avaliação e manutenção']);
   if (X.visagismo) itens.push(['visagismo', 'bi-person-bounding-box', 'Visagismo', 'O corte certo pro seu rosto']);
-  if (X.cursos && CURSOS.length) itens.push(['cursos', 'bi-mortarboard', 'Cursos', 'Para barbeiros']);
-  if (X.produtos && produtos && produtos.length) itens.push(['produtos', 'bi-bag', 'Produtos', 'Reserve e retire aqui']);
+  // versão 20: os cursos ficam na Academia (academia.html); produtos abrem a Loja
+  if (X.produtos && produtos && produtos.length) itens.push(['produtos', 'bi-bag', 'Produtos', 'Retire ou receba em casa']);
+  const g = (window.CONFIG && CONFIG.GOOGLE_AVALIACAO) || '';
+  if (g) itens.push(['google', 'bi-google', 'Avalie no Google', 'Sua opinião ajuda muito']);
   if (!itens.length) return '';
   return `
-  <section class="secao mais">
+  <section class="secao mais mais-mini" aria-label="Mais da barbearia">
     <div class="mais-grade">
-      ${itens.map(([k, ic, t, s]) => `<button class="mais-item" data-x="${k}"><i class="bi ${ic}"></i><b>${t}</b><span>${s}</span></button>`).join('')}
+      ${itens.map(([k, ic, t, s]) => k === 'google'
+        ? `<a class="mais-item" href="${esc(g)}" target="_blank" rel="noopener"><i class="bi ${ic}"></i><b>${t}</b><span>${s}</span></a>`
+        : `<button class="mais-item" data-x="${k}"><i class="bi ${ic}"></i><b>${t}</b><span>${s}</span></button>`).join('')}
     </div>
   </section>`;
 }
@@ -112,7 +116,8 @@ function folhaVisagismo(){
 function folhaCursos(){
   T().abrirFolha(`${fechar}
     <h3>Cursos e workshops</h3>
-    <p>Para barbeiros que querem aprender com quem está há anos no ramo. Entre na lista e seja avisado quando abrir turma.</p>
+    <p>Para barbeiros que querem aprender com quem está há anos no ramo.</p>
+    <a class="btn btn-ouro btn-largo" style="margin:10px 0 14px" href="academia.html"><i class="bi bi-mortarboard"></i> Ver os cursos da Academia</a>
     <div class="cursos-x">
       ${CURSOS.map(c => `
       <div class="curso-x">
@@ -151,7 +156,7 @@ document.addEventListener('click', ev => {
   if (k === 'protese') return folhaProtese();
   if (k === 'visagismo') return folhaVisagismo();
   if (k === 'cursos') return folhaCursos();
-  if (k === 'produtos') return folhaProdutos();
+  if (k === 'produtos') { const aba = document.querySelector('.aba[data-aba="loja"]'); if (aba && !aba.hidden) { T().irPara('loja'); return; } return folhaProdutos(); }
   if (k === 'agendar-serv') { const E = T().E; E.servico = el.dataset.id; E.cat = 'todos'; T().fecharFolha(); T().irPara('agendar');
     setTimeout(() => { const s = document.getElementById('secDia'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); return; }
 });
@@ -166,5 +171,12 @@ document.addEventListener('click', ev => {
   if (n < 120) setTimeout(() => esperar(n + 1), 250);
 })(0);
 
-window.TPX = { botaoTema, htmlMais, htmlCalc, temaAtual };
+/* Palavra do dia (versão 14): mesma do painel, muda todo dia */
+function htmlPalavra(){
+  if (typeof palavraDoDia !== 'function') return '';
+  const p = palavraDoDia();
+  return `<section class="palavra-app" aria-label="Palavra do dia"><span class="palavra-tag"><i class="bi bi-book"></i> Palavra do dia</span>
+    <blockquote>“${esc(p.texto)}”</blockquote><cite>${esc(p.ref)}</cite></section>`;
+}
+window.TPX = { botaoTema, htmlMais, htmlCalc, temaAtual, htmlPalavra };
 })();

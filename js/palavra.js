@@ -1,12 +1,9 @@
 /* ═══════════════════════════════════════════════
-   DuoTech Barber · fe.js
-   PROPÓSITO: a parte de fé do sistema.
-   Palavra do dia e momento da equipe (só no painel; nada no app do cliente).
-   Cada barbearia liga ou desliga em Propósito (fe_ativa).
-   Versículos: tradução Almeida (trechos curtos).
-   Reflexões e orações são EXEMPLOS: o Thiago pode trocar.
+   palavra.js · Palavra do dia (versão 14)
+   Usada no painel e no app de agendamento. A palavra muda
+   todo dia e é a mesma para todos no mesmo dia.
+   Os versículos são EXEMPLOS: o Thiago pode trocar.
 ═══════════════════════════════════════════════ */
-
 const PALAVRAS = [
   {ref:'Provérbios 22:29', texto:'Vês a um homem perito na sua obra? Perante reis será posto.',
    reflexao:'Excelência no que a gente faz também é adoração. Cada corte bem feito honra quem nos deu o dom.',
@@ -45,20 +42,4 @@ function palavraDoDia(data = new Date()){
   const inicio = new Date(data.getFullYear(), 0, 0);
   const diaDoAno = Math.floor((data - inicio) / 86400000);
   return PALAVRAS[diaDoAno % PALAVRAS.length];
-}
-
-function lerFe(){
-  try { return {fe_ativa:true, fe_lembrete:true, fe_dizimo:false,
-                ...JSON.parse(localStorage.getItem('tp_demo_fe') || '{}')}; }
-  catch(e){ return {fe_ativa:true, fe_lembrete:true, fe_dizimo:false}; }
-}
-function salvarFe(f){ try { localStorage.setItem('tp_demo_fe', JSON.stringify(f)); } catch(e){} }
-
-/* Momento da equipe: marcado por dia */
-function hojeISO(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
-function momentoFeito(){
-  try { return localStorage.getItem('tp_demo_momento') === hojeISO(); } catch(e){ return false; }
-}
-function marcarMomento(){
-  try { localStorage.setItem('tp_demo_momento', hojeISO()); } catch(e){}
 }

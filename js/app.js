@@ -16,31 +16,25 @@ function navegar(tela, params={}){
   document.querySelectorAll('[data-nav]').forEach(a=>{
     a.classList.toggle('ativo', a.dataset.nav===tela);
   });
-  const noMais = ['clientes','comissoes','estoque','fidelidade','planos','link','personalizar','config',
-                  'caixa','meta','profit','proposito','academia','campanhas','cadastros'].includes(tela);
+  const noMais = ['clientes','campanhas','cadastros','financeiro','contas','relatorios','visao','meta','lucro','precojusto','reajuste','frequencia','palavra','comissoes','pote','academia','emergencia','espera','sinais','eventos','vales','niveis','avaliacoes','temporeal','regras','meuplano','assistente','confirmacoes','planosmais','vitrine','avisos','checkin','cursos','curso','devocional','indicacao','migracao','pagamentos','beneficios','lgpd','estoque','fidelidade','planos','link','personalizar','config'].includes(tela);
   document.querySelectorAll('[data-mais]').forEach(a=>a.classList.toggle('ativo', noMais));
   fecharModal('menu-mais');
   window.scrollTo(0,0);
   const cp = document.getElementById('conteudo-principal');
   if(!cp) return;
-  if (window.telaLigada && !telaLigada(tela)) tela = 'inicio';
+  if (window.telaLigada && !telaLigada(tela)) tela = 'agenda';
   const fn = TELAS[tela];
   if(!fn){ cp.innerHTML='<p style="padding:24px;color:var(--muted)">Tela não encontrada.</p>'; return; }
-  const vez = (window._navVez = (window._navVez||0) + 1);   /* se trocar de tela rápido, a resposta atrasada não atropela a nova */
-  window._telaAtual = tela; window._paramsAtual = params;
   const html = fn(params);
-  if(html instanceof Promise){
-    cp.innerHTML='<div class="carregando" role="status"><span></span> Carregando…</div>';
-    html.then(h=>{ if(vez!==window._navVez) return; cp.innerHTML=h; afterRender(tela); })
-        .catch(e=>{ if(vez!==window._navVez) return; console.error(e); cp.innerHTML=`<div class="section-box acao-vazio">${DB.esc(e.message||'Não foi possível abrir esta tela.')}</div>`; });
-  }
+  if(html instanceof Promise){ cp.innerHTML=''; html.then(h=>{ cp.innerHTML=h; afterRender(tela); }); }
   else{ cp.innerHTML=html; afterRender(tela); }
+  window._telaAtual = tela;
   document.getElementById('titulo-topo').textContent = TITULOS[tela]||'';
 }
 
 const TITULOS = {
   inicio:'Início', agenda:'Agenda', fila:'Fila de Espera',
-  clientes:'Clientes', financeiro:'Financeiro', comissoes:'Comissões',
+  clientes:'Clientes', financeiro:'Financeiro', comissoes:'Comissões', repasse:'Pagamento dos barbeiros', recados:'Recados', acessos:'Acessos dos clientes',
   estoque:'Estoque', fidelidade:'Clube de pontos', planos:'Planos',
   link:'App do cliente', personalizar:'Personalidade', config:'Configurações',
 };
@@ -133,38 +127,8 @@ TELAS.inicio = ()=>`
 /* ─── TELA: AGENDA → js/agenda.js (Dia, Semana, Mês, Lista) ─── */
 
 /* ─── TELA: FILA ─── */
-TELAS.fila = ()=>`
-<div class="section-header">
-  <h2>Fila de Espera</h2>
-  <button class="btn-topo primario" onclick="abrirModalFila()"><i class="bi bi-person-plus"></i> Adicionar</button>
-</div>
-<div class="fila-lista">
-  ${[
-    {n:1,nome:'Marcos Pereira', serv:'Corte',              barb:NB(0), tempo:'Aguardando'},
-    {n:2,nome:'João Tavares',   serv:'Barba a vapor',       barb:NB(1), tempo:'~12 min'},
-    {n:3,nome:'Felipe Rocha',   serv:'Corte + Risquinho',  barb:NB(2),  tempo:'~22 min'},
-  ].map(f=>`
-    <div class="fila-item">
-      <div class="fila-num ${f.n===1?'primeiro':''}">${f.n}</div>
-      <div class="fila-info">
-        <div class="nome">${f.nome}</div>
-        <div class="servico">${f.serv} · ${f.barb}</div>
-      </div>
-      <div style="text-align:right">
-        <div class="fila-tempo">${f.tempo}</div>
-        <div style="display:flex;gap:6px;margin-top:6px">
-          <button class="fila-btn" onclick="DB.toast('Chamado!','sucesso')">Chamar</button>
-          <button class="btn-ico" onclick="DB.toast('Removido da fila','aviso')"><i class="bi bi-x"></i></button>
-        </div>
-      </div>
-    </div>`).join('')}
-</div>
-<div class="section-box mt-8">
-  <div style="text-align:center;padding:12px 0">
-    <div style="font-size:2rem;font-weight:900;color:var(--accent)">3</div>
-    <div style="font-size:.82rem;color:var(--muted)">pessoas aguardando · tempo médio 18 min</div>
-  </div>
-</div>`;
+/* v36n: a "Fila" de demonstração (nomes inventados) foi trocada pela Lista de espera de verdade */
+TELAS.fila = (p)=>TELAS.espera(p);
 
 /* ─── TELA: CLIENTES ─── */
 TELAS.clientes = ()=>{
@@ -239,7 +203,7 @@ TELAS.financeiro = ()=>`
     ${[420,680,540,790,1100,980,860,740,650,820,970,1050,890,760,1200,1080,920,840,990,780,850,920,1140,960,870,780,1030,950,880,760].slice(0,30).map((v,i)=>`
     <div class="barra-wrap">
       <div class="barra-val">${v>=1000?Math.round(v/100)/10+'k':v}</div>
-      <div class="barra" style="height:${Math.round(v/1200*96)}px;${i===new Date().getDate()-1?'background:var(--ink)':''}"></div>
+      <div class="barra" style="height:${Math.round(v/1200*96)}px;${i===new Date().getDate()-1?'background:var(--tinta)':''}"></div>
       <div class="barra-label">${i+1}</div>
     </div>`).join('')}
   </div>
@@ -345,7 +309,7 @@ TELAS.fidelidade = ()=>{
   ];
   return `
 <div class="section-header"><h2>${DB.esc(P.clube_nome)}</h2></div>
-<div class="section-box mb-16" style="background:var(--ink);color:#fff">
+<div class="section-box mb-16" style="background:var(--tinta);color:#fff">
   <div style="font-size:.75rem;color:rgba(255,255,255,.6)">Regra</div>
   <div style="font-size:1rem;font-weight:700">Cada ${DB.moeda(1/(Number(P.pontos_por_real)||1))} em serviços = 1 ponto</div>
   <div style="font-size:.75rem;color:rgba(255,255,255,.55);margin-top:4px">Os pontos entram sozinhos quando o atendimento é finalizado e pago. Plano mensal e cortesia não geram pontos.</div>
@@ -625,5 +589,5 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   catch(e){ logado = false; DB.toast(e.message || 'Não foi possível conectar.','erro',5000); }
   if(!logado){ document.getElementById('login-painel').hidden = false; return; }
   mostrarSairPainel();
-  navegar('inicio');
+  navegar('agenda');
 });

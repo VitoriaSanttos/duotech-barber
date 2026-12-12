@@ -1,0 +1,54 @@
+/* v69 · tela inteira no computador e campos de formulário bonitos em todo o painel */
+
+/* o conteúdo nunca passa da largura da tela (antes alguns quadros empurravam a página para a direita) */
+.main{min-width:0}
+.conteudo{min-width:0;max-width:100%;overflow-x:hidden}
+.conteudo .section-box{max-width:100%;overflow-wrap:anywhere}
+.conteudo .v14-kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.conteudo table{max-width:100%}
+.ag-dia-wrap{max-width:100%;overflow:auto}
+
+/* campos soltos (fora de .campo): mesmo visual dos formulários */
+.conteudo input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+.conteudo select,.conteudo textarea,
+.modal input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+.modal select,.modal textarea{
+  border:1.5px solid var(--line2,rgba(255,255,255,.14));border-radius:12px;padding:10px 12px;font-size:.86rem;
+  color:var(--ink,#f2f2f2);background:var(--bg2,rgba(255,255,255,.05));font-family:inherit;min-height:42px;
+  transition:border-color .15s, box-shadow .15s, background .15s;box-sizing:border-box;max-width:100%;
+}
+.conteudo textarea,.modal textarea{min-height:70px;line-height:1.45;resize:vertical}
+.conteudo input::placeholder,.conteudo textarea::placeholder,.modal input::placeholder,.modal textarea::placeholder{color:var(--muted,#8b8b8b);opacity:.8}
+.conteudo input:focus,.conteudo select:focus,.conteudo textarea:focus,.modal input:focus,.modal select:focus,.modal textarea:focus{
+  outline:none;border-color:var(--accent,#c9a84c);box-shadow:0 0 0 3px rgba(201,168,76,.18);background:var(--card,#1b1b1a)}
+.conteudo input[type=date],.conteudo input[type=time],.modal input[type=date],.modal input[type=time]{color-scheme:dark}
+.conteudo select,.modal select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath fill='%23c9a84c' d='M8 11 3 6h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+.conteudo input[type=checkbox],.modal input[type=checkbox]{accent-color:var(--accent,#c9a84c);width:17px;height:17px}
+/* busca com lupa */
+.conteudo input[type=search],#aceBusca,#acBusca,#rmkBusca{padding-left:36px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 16 16'%3E%3Cpath fill='%23999' d='M11.7 10.3a6.5 6.5 0 1 0-1.4 1.4l3.8 3.8 1.4-1.4zM6.5 11a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:12px center}
+/* linhas com campo + botão (tarefas, notas, busca): o botão acompanha a altura do campo */
+.conteudo div[style*="display:flex"] > input + .btn-topo,.conteudo div[style*="display:flex"] > input + button{min-height:42px;border-radius:12px}
+
+/* novo agendamento */
+.nv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nv-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.45);color:var(--ink,#eee);border-radius:999px;padding:5px 6px 5px 12px;font-size:.8rem}
+.nv-chip button{border:0;background:rgba(255,255,255,.12);color:inherit;border-radius:50%;width:22px;height:22px;cursor:pointer;line-height:1}
+.nv-alerta{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;margin:4px 0 12px;font-size:.84rem;line-height:1.45}
+.nv-alerta > i{font-size:1.15rem;margin-top:1px}
+.nv-alerta small{display:block;margin-top:6px;opacity:.85}
+.nv-alerta.ouro{background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.5)}
+.nv-alerta.ouro > i{color:#c9a84c}
+.nv-alerta.verde{background:rgba(46,125,74,.14);border:1px solid rgba(46,125,74,.55)}
+.nv-alerta.verde > i{color:#4caf72}
+.nv-alerta.vermelho{background:rgba(179,38,30,.14);border:1px solid rgba(179,38,30,.6)}
+.nv-alerta.vermelho > i{color:#e5534b}
+.nv-planos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px}
+.nv-plano{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px}
+.nv-plano b{display:block;font-size:.84rem}
+.nv-plano .nv-preco{display:block;color:#c9a84c;font-weight:800;font-size:1rem;margin:2px 0}
+.nv-plano small{margin-top:4px}
+.nv-plano small.verde{color:#4caf72}

@@ -11,8 +11,9 @@
 'use strict';
 
 const AG = { vista: 'dia', data: new Date(), barbeiro: '' };
-let HORA_INI = 8, HORA_FIM = 20; const PASSO = 30;     // grade de 30 em 30 min (abre mais se tiver horário fora)
-const ALTURA_SLOT = 34;                                 // px por 30 min na visão Dia
+let HORA_INI = 8, HORA_FIM = 20; const PASSO = 10;     // v110: grade de 10 em 10 min (abre mais se tiver horário fora)
+const ALTURA_SLOT = 22;                                 // v110: px por 10 min na visão Dia (132px por hora)
+const DEMO_PASSO = 30;                                  // só para os dados de demonstração
 const DIAS_SEM = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const esc = DB.esc;
@@ -38,7 +39,7 @@ function agendaDoDia(d){
     const r = sorteio(Number(k.replace(/-/g, '')));
     const fim = d.getDay() === 6 ? 18 : HORA_FIM;
     obterBarbeiros().filter(b=>b.ativo !== false).forEach((b, bi) => {
-      let t = HORA_INI * 60 + Math.floor(r() * 3) * PASSO;
+      let t = HORA_INI * 60 + Math.floor(r() * 3) * DEMO_PASSO;
       while (t < fim * 60 - 30) {
         if (r() < 0.55) {
           const s = SERVICOS[Math.floor(Math.pow(r(), 2.2) * SERVICOS.length)];
@@ -50,8 +51,8 @@ function agendaDoDia(d){
           lista.push({ id: k + '-' + bi + '-' + t, data: k, ini: t, fim: t + dur, cliente: NOMES[Math.floor(r() * NOMES.length)],
                        servico: s.nome, valor: s.preco, barbeiro: b.id, status: st, origem: r() < 0.6 ? 'link' : 'balcao',
                        sinal: r() < 0.25 });
-          t += Math.ceil(dur / PASSO) * PASSO;
-        } else t += PASSO;
+          t += Math.ceil(dur / DEMO_PASSO) * DEMO_PASSO;
+        } else t += DEMO_PASSO;
       }
     });
   }
@@ -81,6 +82,8 @@ function agendaCarregar(de, ate){              // [de, ate] inclusive
 
 /* ── aparência ── */
 const COR_STATUS = { agendado:'amarelo', confirmado:'verde', em_atendimento:'verde', concluido:'cinza', faltou:'vermelho', cancelado:'vermelho' };
+const estAg = a => (window.AGENDA_REAL && window.AGENDA_REAL.corEstilo) ? window.AGENDA_REAL.corEstilo(a) : '';
+const corAg = a => (window.AGENDA_REAL && window.AGENDA_REAL.cor && window.AGENDA_REAL.itens && window.AGENDA_REAL.porId && window.AGENDA_REAL.porId[a.id]) ? window.AGENDA_REAL.cor(a) : COR_STATUS[a.status];
 const NOME_STATUS = { agendado:'Agendado', confirmado:'Confirmado', em_atendimento:'Em atendimento', concluido:'Concluído', faltou:'Faltou', cancelado:'Cancelado' };
 window.AGENDA_NOME_STATUS = NOME_STATUS;
 const nomeBarb = id => (obterBarbeiros().find(b => b.id === id) || { nome: '—' }).nome;
@@ -114,7 +117,11 @@ function htmlBarra(){
   <div class="filtros">
     <button class="filtro-btn ${AG.barbeiro===''?'ativo':''}" onclick="agendaBarbeiro('')">Todos</button>
     ${obterBarbeiros().filter(b=>b.ativo !== false).map(b => `<button class="filtro-btn ${AG.barbeiro===b.id?'ativo':''}" onclick="agendaBarbeiro('${b.id}')">${esc(b.nome.split(' ')[0])}</button>`).join('')}
-    <button class="btn-topo primario" style="margin-left:auto" onclick="abrirModalNovoAgendamento()"><i class="bi bi-plus-lg"></i> Novo</button>
+    ${REAL() && window.LIVRES ? `<button class="btn-topo ${LIVRES.ligado ? 'primario' : ''}" style="margin-left:auto" onclick="LIVRES.alternar()"><i class="bi bi-clock-history"></i> Horários livres</button>` : ''}
+    ${REAL() ? `<button class="btn-topo" style="${window.LIVRES ? '' : 'margin-left:auto'}" onclick="AGENDA_REAL.bloquear('${iso(AG.data)}','${AG.barbeiro || ''}')"><i class="bi bi-slash-circle"></i> Bloquear</button>` : ''}
+    ${REAL() ? `<button class="btn-topo" onclick="AGENDA_REAL.fixos()"><i class="bi bi-arrow-repeat"></i> Horários fixos</button>` : ''}
+    <button class="btn-topo primario" style="${REAL() ? '' : 'margin-left:auto'}" onclick="abrirModalNovoAgendamento()"><i class="bi bi-plus-lg"></i> Novo</button>
+  ${REAL() ? `<div class="ag-legenda">${(window.AGENDA_REAL && AGENDA_REAL.legendaPlanos) ? AGENDA_REAL.legendaPlanos() : ''}<span><i class="laranja"></i>Plano até R$ 160</span><span><i class="azul"></i>R$ 170 a 250</span><span><i class="roxo"></i>R$ 260 a 350</span><span><i class="preto"></i>R$ 360+</span><span><i class="verde"></i>Avulso</span><span><i class="rosa"></i>Infantil</span><span><i class="vermelho"></i>Faltou</span><span><i class="cinza"></i>Finalizado</span></div>` : ''}
   </div>`;
 }
 
@@ -124,6 +131,16 @@ function htmlResumo(lista){
   return `<div class="ag-resumo"><span><b>${ativos.length}</b> atendimento${ativos.length===1?'':'s'}</span>
     <span><b>${DB.moeda(total)}</b> previsto</span>
     <span><b>${lista.filter(a=>a.origem==='link').length}</b> pelo app</span></div>`;
+}
+
+/* v106: dois horários do mesmo barbeiro ao mesmo tempo (encaixe) ficam lado a lado */
+function lado(itens){
+  const l = itens.slice().sort((x, y) => x.ini - y.ini || (x.encaixe ? 1 : 0) - (y.encaixe ? 1 : 0));
+  l.forEach(a => { a._lado = ''; });
+  l.forEach((a, i) => l.slice(0, i).forEach(o => {
+    if (o.ini < a.fim && a.ini < o.fim) { o._lado = o._lado || 'right:calc(50% + 2px);'; a._lado = 'left:calc(50% + 2px);'; }
+  }));
+  return l;
 }
 
 /* ── DIA: uma coluna por barbeiro ── */
@@ -146,19 +163,31 @@ function vistaDia(){
     ${cols.map(b => `<div class="ag-cab"><div class="ag-av">${fotoBarb(b.id) ? `<img src="${fotoBarb(b.id)}" alt="">` : esc(b.iniciais)}</div>
        <div><b>${esc(b.nome)}</b><small>${lista.filter(a=>colDe(a)===b.id).length} horários</small></div></div>`).join('')}
     <div class="ag-horas" style="height:${slots*ALTURA_SLOT}px">
-      ${Array.from({length: slots}, (_, i) => i % 2 === 0 ? `<div style="top:${i*ALTURA_SLOT}px">${hhmm(HORA_INI*60 + i*PASSO)}</div>` : '').join('')}
+      ${Array.from({length: slots}, (_, i) => { const m = HORA_INI*60 + i*PASSO; return `<div class="${m % 60 === 0 ? 'ag-h-cheia' : 'ag-h-10'}" style="top:${i*ALTURA_SLOT}px">${hhmm(m)}</div>`; }).join('')}
     </div>
-    ${cols.map(b => `<div class="ag-col" style="height:${slots*ALTURA_SLOT}px">
-      ${lista.filter(a => colDe(a) === b.id).map(a => `
-        <button class="ag-ev ${COR_STATUS[a.status]} ${(a.fim-a.ini) <= PASSO ? 'curto' : ''}" style="top:${(a.ini-HORA_INI*60)/PASSO*ALTURA_SLOT}px;height:${Math.max((a.fim-a.ini)/PASSO*ALTURA_SLOT-3, 28)}px"
-          onclick="agendaAbrir('${esc(a.id)}')" title="${esc(a.cliente)} · ${esc(a.servico)}">
-          <b>${hhmm(a.ini)} ${esc(a.cliente)}</b><span>${esc(a.servico)}</span>
-          ${a.doApp ? '<i class="bi bi-phone ag-app" title="Marcado pelo app"></i>' : ''}
+    ${cols.map(b => `<div class="ag-col${REAL() ? ' ag-clicavel' : ''}" style="height:${slots*ALTURA_SLOT}px" ${REAL() ? `onclick="agendaClicarHorario(event,'${esc(b.id)}','${iso(d)}',${HORA_INI})"` : ''}>
+      ${((REAL() && window.AGENDA_REAL.bloqueios) || []).filter(x => x.data === iso(d) && (!x.barbeiro || x.barbeiro === b.id)).map(x => `
+        <button class="ag-bloq" style="top:${(Math.max(x.ini, HORA_INI*60)-HORA_INI*60)/PASSO*ALTURA_SLOT}px;height:${Math.max((Math.min(x.fim, HORA_FIM*60)-Math.max(x.ini, HORA_INI*60))/PASSO*ALTURA_SLOT, 14)}px"
+          onclick="AGENDA_REAL.abrirBloqueio('${esc(x.id)}')" title="Bloqueado${x.motivo ? ' · ' + esc(x.motivo) : ''}"><span><i class="bi bi-slash-circle"></i> ${esc(x.motivo || 'Bloqueado')}</span></button>`).join('')}
+      ${lado(lista.filter(a => colDe(a) === b.id)).map(a => `
+        <button class="ag-ev ${corAg(a)} ${(a.fim-a.ini) <= 15 ? 'curto' : ''}" style="${estAg(a)}${a._lado || ''}top:${(a.ini-HORA_INI*60)/PASSO*ALTURA_SLOT}px;height:${Math.max((a.fim-a.ini)/PASSO*ALTURA_SLOT-3, 28)}px"
+          onclick="agendaAbrir('${esc(a.id)}')" title="${esc(a.cliente)} · ${esc(a.servico)}${a.encaixe ? ' · Encaixe' : ''}">
+          <b>${a.encaixe ? '<i class="bi bi-lightning-charge-fill" title="Encaixe"></i> ' : ''}${hhmm(a.ini)} ${esc(a.cliente)}</b><span>${esc(a.servico)}</span>
+          ${a.confirmou ? '<i class="bi bi-check-circle-fill ag-ok" title="Confirmou pelo link"></i>' : a.doApp ? '<i class="bi bi-phone ag-app" title="Marcado pelo app"></i>' : ''}
         </button>`).join('')}
       ${linhaAgora}
     </div>`).join('')}
   </div></div>`;
 }
+
+/* clicar num horário vazio da grade abre o Novo agendamento já preenchido */
+window.agendaClicarHorario = function(ev, barbId, dia, horaIni){
+  if (ev.target.closest('button')) return;
+  const col = ev.currentTarget, y = ev.clientY - col.getBoundingClientRect().top;
+  const min = horaIni * 60 + Math.max(0, Math.floor(y / ALTURA_SLOT)) * PASSO;
+  const hh = String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+  window.abrirModalNovoAgendamento({ prof: barbId, dia, hora: hh });
+};
 
 /* ── SEMANA ── */
 function vistaSemana(){
@@ -169,7 +198,7 @@ function vistaSemana(){
       return `<div class="ag-sem-dia ${mesmoDia(d, new Date()) ? 'hoje' : ''}">
         <button class="ag-sem-cab" onclick="agendaIrDia('${iso(d)}')"><span>${DIAS_SEM[i]}</span><b>${d.getDate()}</b></button>
         ${d.getDay() === 0 && !doDia.length ? '<div class="ag-fechado">Fechado</div>' : ''}
-        ${doDia.map(x => `<button class="ag-mini ${COR_STATUS[x.status]}" onclick="agendaAbrir('${esc(x.id)}')">
+        ${doDia.map(x => `<button class="ag-mini ${corAg(x)}" style="${estAg(x)}" onclick="agendaAbrir('${esc(x.id)}')">
             <b>${hhmm(x.ini)}</b> ${esc(x.cliente)}<span>${esc(x.servico)} · ${esc(iniciaisBarb(x.barbeiro))}</span></button>`).join('')}
       </div>`;
     }).join('')}
@@ -192,7 +221,7 @@ function vistaMes(){
         <span class="n">${dia.getDate()}</span>
         ${doDia.length ? `<span class="qtd">${doDia.length} <i class="bi bi-scissors"></i></span>
           <span class="val">${DB.moeda(total).replace(',00','')}</span>
-          <span class="pontos">${doDia.slice(0, 6).map(x => `<i class="${COR_STATUS[x.status]}"></i>`).join('')}</span>` : ''}
+          <span class="pontos">${doDia.slice(0, 6).map(x => `<i class="${corAg(x)}"></i>`).join('')}</span>` : ''}
       </button>`;
     }).join('')}
   </div>`;
@@ -202,20 +231,24 @@ function vistaMes(){
 function vistaLista(){
   const a = inicioSemana(AG.data), b = somaDias(a, 6), lista = agendaCarregar(a, b);
   const dias = [...new Set(lista.map(x => x.data))];
+  const hojeK = iso(new Date());
+  if (a <= new Date() && new Date() <= somaDias(b, 1) && !dias.includes(hojeK)) { dias.push(hojeK); dias.sort(); }
   return htmlResumo(lista) + (dias.length ? dias.map(k => {
     const d = new Date(k + 'T12:00:00'), doDia = lista.filter(x => x.data === k);
-    return `<div class="ag-lista-dia">
-      <div class="ag-lista-cab">${esc(d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }))}
+    const ehHoje = k === iso(new Date());
+    return `<div class="ag-lista-dia${ehHoje ? ' ag-lista-hoje' : ''}" id="ag-dia-${k}">
+      <div class="ag-lista-cab">${ehHoje ? '<b class="ag-hoje-tag">HOJE</b> ' : ''}${esc(d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }))}
         <span>${doDia.length} · ${DB.moeda(doDia.reduce((s, x) => s + x.valor, 0))}</span></div>
       <table class="tabela resp"><tbody>
       ${doDia.map(x => `<tr onclick="agendaAbrir('${esc(x.id)}')" style="cursor:pointer">
         <td data-label="Horário" class="td-hora">${hhmm(x.ini)}–${hhmm(x.fim)}</td>
-        <td data-label="Cliente"><b>${esc(x.cliente)}</b>${x.doApp ? ' <i class="bi bi-phone" title="Marcado pelo app"></i>' : ''}<div class="text-muted" style="font-size:.74rem">${esc(x.servico)}</div></td>
+        <td data-label="Cliente"><b>${esc(x.cliente)}</b>${x.doApp ? ' <i class="bi bi-phone" title="Marcado pelo app"></i>' : ''}${x.confirmou ? ' <span class="badge verde"><i class="bi bi-check2-circle"></i> confirmou</span>' : ''}<div class="text-muted" style="font-size:.74rem">${esc(x.servico)}</div></td>
         <td data-label="Profissional">${esc(nomeBarb(x.barbeiro))}</td>
         <td data-label="Valor" style="font-weight:700">${DB.moeda(x.valor)}</td>
         <td data-label="Origem">${x.origem === 'link' ? '<span class="badge azul">App</span>' : '<span class="badge cinza">Balcão</span>'}</td>
         <td data-label="Status"><span class="badge ${COR_STATUS[x.status]}">${NOME_STATUS[x.status]}</span></td>
       </tr>`).join('')}
+      ${doDia.length ? '' : '<tr><td class="text-muted">Nenhum horário hoje.</td></tr>'}
       </tbody></table></div>`;
   }).join('') : '<div class="section-box text-muted">Nenhum horário nesta semana.</div>');
 }
@@ -230,24 +263,27 @@ function periodo(){
 function desenhar(){
   const corpo = { dia: vistaDia, semana: vistaSemana, mes: vistaMes, lista: vistaLista }[AG.vista]();
   return htmlBarra() + `<div class="ag-corpo">${corpo}</div>
-    <p class="text-sm text-muted mt-8">${REAL() ? 'Horários do banco de dados. Os marcados pelo app do cliente aparecem com <i class="bi bi-phone"></i>. <a href="#" onclick="navegar(\'agenda\');return false">Atualizar</a>'
+    <p class="text-sm text-muted mt-8">${REAL() ? 'Horários do banco de dados. Os marcados pelo app do cliente aparecem com <i class="bi bi-phone"></i>. Para trocar de barbeiro ou de horário, segure o cliente e arraste (no celular, segure meio segundo). <a href="#" onclick="navegar(\'agenda\');return false">Atualizar</a>'
       : 'Dados de demonstração. Os horários marcados no app do cliente (modo demonstração) aparecem com <i class="bi bi-phone"></i>.'}</p>`;
 }
 TELAS.agenda = () => {
   if (!REAL()) return desenhar();
   const [de, ate] = periodo();
-  return window.AGENDA_REAL.carregar(de, ate).then(desenhar).catch(e =>
+  return window.AGENDA_REAL.carregar(de, ate).then(desenhar).then(h => window.LIVRES && LIVRES.ligado ? LIVRES.injetar(h) : h).catch(e =>
     `<div class="section-box"><b>Não consegui carregar a agenda.</b><p class="text-sm text-muted mt-8">${esc(e.message || e)}</p>
      <button class="btn-topo mt-8" onclick="navegar('agenda')">Tentar de novo</button></div>`);
 };
 window.agendaAbrir = id => (REAL() ? window.AGENDA_REAL.abrir(id) : abrirModalVerAgendamento());
 TELAS.agendaDepois = () => {
   // na visão Dia, rola até perto da hora atual
+  const hj = document.querySelector('.ag-lista-hoje');
+  if (hj) { hj.scrollIntoView({ block: 'start' }); return; }
   const w = document.querySelector('.ag-dia-wrap'); if (!w) return;
-  const h = new Date().getHours(); if (h > HORA_INI) w.scrollTop = Math.max(0, (h - HORA_INI - 1) * 2 * ALTURA_SLOT);
+  const h = new Date().getHours(); if (h > HORA_INI) w.scrollTop = Math.max(0, (h - HORA_INI - 1) * (60 / PASSO) * ALTURA_SLOT);
 };
 
 const redesenhar = () => navegar('agenda');
+window.AGENDA_ESTADO = () => { const [de, ate] = periodo(); return { vista: AG.vista, data: AG.data, barbeiro: AG.barbeiro, de: iso(de), ate: iso(ate), iso }; };
 window.agendaVista = v => { AG.vista = v; try { localStorage.setItem('tp_agenda_vista', v); } catch(e){} redesenhar(); };
 window.agendaHoje = () => { AG.data = new Date(); redesenhar(); };
 window.agendaMover = n => {

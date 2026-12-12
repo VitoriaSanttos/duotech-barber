@@ -1,0 +1,2 @@
+-- v74 (JÁ APLICADO no Supabase — guardado só como registro)
+-- pix_avisos(): lista quem tocou "Já paguei" no app; pix_nao_caiu(id): tira o aviso.

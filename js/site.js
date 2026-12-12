@@ -81,6 +81,7 @@ function encher(d){
   document.querySelectorAll('[data-menor-plano]').forEach(el => { if (top) el.textContent = `${top.nome.replace(/^Plano\s+/i, '').replace(/\s+Gold$/i, '')} por ${moeda(top.preco).replace(',00', '')}/mês`; });
 }
 
+document.querySelectorAll('[data-google]').forEach(a => { if (CONFIG.GOOGLE_AVALIACAO) a.href = CONFIG.GOOGLE_AVALIACAO; else a.remove(); });
 carregar().then(d => { if (d) encher(d); }).catch(() => {});
 document.querySelectorAll('[data-ano]').forEach(el => { el.textContent = new Date().getFullYear(); });
 })();

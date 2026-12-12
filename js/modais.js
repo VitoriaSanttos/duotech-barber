@@ -13,9 +13,14 @@ function fecharModal(id){
   const o = document.getElementById(id);
   if(o){ o.classList.remove('aberto'); document.body.style.overflow=''; }
 }
-/* Fechar ao clicar fora */
+/* Fechar ao clicar fora.
+   v106: as janelas NÃO fecham mais com clique no fundo escuro (a pessoa perdia o que
+   estava digitando). Fecham no X, em Cancelar ou com a tecla Esc (v106-foco.js).
+   Só o menu "Mais" do celular continua fechando ao tocar fora, porque não tem campos. */
+let _downFora = false;
+document.addEventListener('pointerdown', e=>{ _downFora = !!(e.target.classList && e.target.classList.contains('overlay')); }, true);
 document.addEventListener('click', e=>{
-  if(e.target.classList.contains('overlay')){
+  if(e.target.classList.contains('overlay') && e.target.id === 'menu-mais' && _downFora){
     e.target.classList.remove('aberto');
     document.body.style.overflow='';
   }
@@ -57,12 +62,7 @@ function _htmlModalNovoAgendamento(){
       <div class="campo">
         <label>Cliente</label>
         <input id="agd-cliente" placeholder="Nome do cliente" list="lista-clientes">
-        <datalist id="lista-clientes">
-          <option value="Lucas Ferreira">
-          <option value="Rafael Souza">
-          <option value="Carlos Mendes">
-          <option value="André Lima">
-        </datalist>
+        <datalist id="lista-clientes"></datalist>
       </div>
       <div class="campo">
         <label>Telefone / WhatsApp</label>
@@ -259,15 +259,8 @@ function _recalcPDV(){
   document.getElementById('pdv-total').textContent = DB.moeda(restante) + ' (restante)';
 }
 function _finalizarAtendimento(){
-  const nome = document.getElementById('pdv-cliente-nome')?.textContent || 'Cliente';
-  const valor = parseFloat((document.getElementById('pdv-total')?.textContent||'').replace(/[^\d,]/g,'').replace(',','.')) || 0;
-  const sel = (document.querySelector('.pgto-btn.sel')?.textContent || 'Pix').trim().toLowerCase();
-  const forma = sel.startsWith('créd') ? 'credito' : sel.startsWith('déb') ? 'debito' : sel.startsWith('din') ? 'dinheiro' : 'pix';
-  const servicos = [...document.querySelectorAll('#pdv-itens .pdv-row span:first-child')].map(e=>e.textContent).join(' + ');
-  if(typeof registrarNoCaixa==='function' && valor>0 && !registrarNoCaixa(`${nome} · ${servicos}`, forma, valor)) return;
-  DB.toast('Atendimento finalizado e lançado no caixa','sucesso');
+  DB.toast('Atendimento finalizado! 🎉','sucesso');
   fecharModal('modal-pdv');
-  if(window._telaAtual==='caixa') navegar('caixa');
 }
 function _bindModalPDV(){
   const sel = document.getElementById('pdv-add-serv');
