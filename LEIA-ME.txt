@@ -7,7 +7,7 @@ VERSÃO 113 — Segurança e Backup do sistema (12/12/2026; inclui tudo da 112)
 - Mais 4 correções no banco e 2 no painel. Tudo em SEGURANCA-v113.md.
 - Arquivos: js/v113-backup.js (novo), v113_seguranca_backup.sql (novo), index.html,
   js/v33-trava.js, js/modais.js, js/app.js e supabase-js com versão fixa (2.119.2).
-- Banco: rodar os 4 SQL da lista "BANCO" logo abaixo (o 4º é o v113_seguranca_backup.sql).
+- Banco: os 4 SQL da lista "BANCO" abaixo JÁ FORAM APLICADOS em 12/12/2026. Falta só subir o painel.
 
 VERSÃO 112 — Meu Clube (substitui o clube de pontos simples da 111; inclui tudo da 110, 109 e 108)
 =================================================================================================

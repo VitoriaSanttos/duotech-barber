@@ -9,7 +9,8 @@ Versão atual do painel: 113 (Meu Clube + segurança e backup). Os SQL estão na
 NÃO rodar o v111_clube_pontos.sql (o Meu Clube substitui ele).
 
 Conferido no banco de verdade em 12/12/2026 (só leitura):
-  - v109, v112 e v113 ainda NÃO foram aplicados (faltam planos_cliente_usuarios, clube_config, mc_*, backup_*).
+  - 12/12/2026: v109, v112, v112_thiago e v113 APLICADOS no banco de verdade (conferido função por função).
+    O Meu Clube está criado mas DESLIGADO (liga no painel: Meu Clube > Regras > Ligar).
   - Todo o resto que o painel chama já existe no banco.
 
 Nesta pasta ficam os SQL antigos (v1 a v13), só para histórico:
